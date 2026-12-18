@@ -23,6 +23,12 @@ server:
   port: 8080
 
 app:
+  ai:
+    enabled: ${AI_ENABLED:true}
+    base-url: ${OLLAMA_URL:http://localhost:11434}
+    model: ${OLLAMA_MODEL:qwen2.5:7b}   # 8 GB RAM: qwen2.5:3b
+    timeout-seconds: 180                # ilk istekte model belleğe yüklenir, uzun sürebilir
+    context-tokens: 8192
   backup:
     enabled: true
     dir: ${BACKUP_DIR:./backups}   # otomatik günlük yedeklerin klasörü
