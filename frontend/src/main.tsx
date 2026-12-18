@@ -10,6 +10,8 @@ import SessionsPage from './pages/SessionsPage'
 import ExamsPage from './pages/ExamsPage'
 import SettingsPage from './pages/SettingsPage'
 import AnalysisPage from './pages/AnalysisPage'
+import CalendarPage from './pages/CalendarPage'
+import ReportsPage from './pages/ReportsPage'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -22,6 +24,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="exams" element={<ExamsPage />} />
           <Route path="analysis" element={<AnalysisPage />} />
+          <Route path="calendar" element={<CalendarPage />} />
+          <Route path="reports" element={<ReportsPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>

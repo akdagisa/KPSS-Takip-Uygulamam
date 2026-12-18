@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { BarChart3, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, Lightbulb, Menu, Moon, Palette, Settings, Sun, Timer } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarDays, CalendarRange, FileBarChart, ClipboardList, LayoutDashboard, Lightbulb, Menu, Moon, Palette, Settings, Sun, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { THEME_LABEL, useTheme } from '../lib/hooks'
 import { cx } from './ui'
@@ -11,6 +11,8 @@ const NAV = [
   { to: '/sessions', label: 'Çalışma Oturumları', icon: Timer },
   { to: '/exams', label: 'Denemeler', icon: ClipboardList },
   { to: '/analysis', label: 'Analiz', icon: Lightbulb },
+  { to: '/reports', label: 'Raporlar', icon: FileBarChart },
+  { to: '/calendar', label: 'Takvim', icon: CalendarRange },
   { to: '/settings', label: 'Ayarlar', icon: Settings },
 ]
 
@@ -48,7 +50,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen lg:flex">
-      <aside className="hidden w-64 shrink-0 flex-col gap-6 border-r border-slate-200 bg-white p-4 lg:flex dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-0 lg:h-screen">
+      <aside className="no-print hidden w-64 shrink-0 flex-col gap-6 border-r border-slate-200 bg-white p-4 lg:flex dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-0 lg:h-screen">
         {brand}
         {nav}
         <button onClick={cycle} title="Temayı değiştir (Yumuşak → Açık → Koyu)" className="mt-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
@@ -56,7 +58,7 @@ export default function Layout() {
         </button>
       </aside>
 
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
+      <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
         {brand}
         <div className="flex gap-1">
           <button onClick={cycle} className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={`Tema: ${THEME_LABEL[mode]}`}>

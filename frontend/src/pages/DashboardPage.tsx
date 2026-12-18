@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom'
 import { BookCheck, CalendarClock, Clock, Flag, RotateCcw, Target, TrendingDown, TrendingUp } from 'lucide-react'
 import { api } from '../api/client'
 import { useAsync } from '../lib/hooks'
-import { formatDate, formatHours, formatMinutes, formatNet, STUDY_TYPE_LABEL, weekdayShort } from '../lib/format'
+import { CATEGORY_COLOR, daysLabel, formatDate, formatHours, formatMinutes, formatNet, STUDY_TYPE_LABEL, weekdayShort } from '../lib/format'
+import type { EventCategory } from '../api/types'
+import { VerificationBadge } from '../components/CalendarBadges'
 import { Card, EmptyState, ErrorBanner, Loading, PageHeader, ProgressBar, StatCard } from '../components/ui'
 import { MinutesBarChart, NetTrendChart } from '../components/charts'
 import { SubjectDot, TaskStatusBadge } from '../components/StatusBadges'
@@ -23,12 +25,19 @@ export default function DashboardPage() {
       <PageHeader
         title="Genel Bakış"
         subtitle={`Hedef: KPSS ${d.targetExamYear} · ${formatDate(d.today, { weekday: 'long', day: 'numeric', month: 'long' })}`}
+        actions={d.nextKpss ? (
+          <Link to="/calendar" className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900">
+            <span className="text-slate-500">{d.nextKpss.title}:</span>
+            <b className="tabular-nums">{daysLabel(d.nextKpss.daysUntil)}</b>
+            <VerificationBadge official={d.nextKpss.official} status={d.nextKpss.verificationStatus} />
+          </Link>
+        ) : undefined}
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Bu hafta" icon={<Target size={16} />}
           value={<>{formatMinutes(d.thisWeekMinutes)}<span className="text-sm font-normal text-slate-500"> / {formatHours(d.weeklyGoalMinutes)}</span></>}
-          hint={`Hedefin %${d.goalPercent}'i · geçen haftaya göre ${weekDelta >= 0 ? '+' : '−'}${formatMinutes(Math.abs(weekDelta))}`}>
+          hint={`Hedefe ulaşma %${d.goalPercent} · geçen haftaya göre ${weekDelta >= 0 ? '+' : '−'}${formatMinutes(Math.abs(weekDelta))}`}>
           <div className="mt-3"><ProgressBar value={d.goalPercent} tone={d.goalPercent >= 100 ? 'green' : 'blue'} /></div>
         </StatCard>
         <StatCard label="Toplam çalışma" icon={<Clock size={16} />} value={formatHours(d.totalMinutes)}
@@ -116,10 +125,25 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <Card className="mt-4" title={<span className="inline-flex items-center gap-1.5"><CalendarClock size={14} /> Yaklaşan önemli tarihler</span>}>
-        <p className="text-sm text-slate-500">
-          Takvim ve milestone modülü bir sonraki aşamada (Phase 4) eklenecek. Resmî tarihler orada kaynak bağlantısı ve doğrulama durumuyla tutulacak.
-        </p>
+      <Card className="mt-4" title={<span className="inline-flex items-center gap-1.5"><CalendarClock size={14} /> Yaklaşan önemli tarihler</span>}
+        action={<Link to="/calendar" className="text-xs font-medium text-blue-600 hover:underline">Takvim</Link>}>
+        {d.upcoming.length === 0 ? <EmptyState title="Önümüzdeki 60 günde kayıtlı tarih yok">Takvim sayfasından final, teslim, staj ve başvuru tarihlerini ekleyebilirsin.</EmptyState> : (
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-2.5 md:grid-cols-2">
+            {d.upcoming.map((i) => (
+              <li key={i.kind + i.id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="flex min-w-0 items-center gap-2">
+                  {i.kind === 'MILESTONE' ? <Flag size={13} className="shrink-0 text-slate-500" />
+                    : <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: CATEGORY_COLOR[i.category as EventCategory] }} />}
+                  <span className="truncate font-medium">{i.title}</span>
+                  <VerificationBadge official={i.official} status={i.verificationStatus} />
+                </span>
+                <span className={`shrink-0 text-xs tabular-nums ${i.daysUntil < 0 ? 'text-red-600' : 'text-slate-500'}`}>
+                  {formatDate(i.date)} · {i.ongoing ? 'devam ediyor' : daysLabel(i.daysUntil)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
     </>
   )

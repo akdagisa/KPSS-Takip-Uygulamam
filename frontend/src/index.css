@@ -57,3 +57,10 @@
   }
   input[type="checkbox"] { @apply h-4 w-4 p-0; }
 }
+
+/* Yazdırma: menüleri gizle, kartlar sayfa arasında bölünmesin. */
+@media print {
+  .no-print { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  section { break-inside: avoid; }
+}

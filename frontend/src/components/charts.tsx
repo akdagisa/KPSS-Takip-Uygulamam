@@ -81,9 +81,12 @@ export function NetTrendChart({ data, height = 220 }: { data: { label: string; t
   )
 }
 
-/** Ders bazında: son deneme vs bir önceki (iki seri, lejantlı). */
-export function SubjectCompareChart({ data, height = 260 }: {
+/** Ders bazında iki dönem karşılaştırması (iki seri, lejantlı). Varsayılan: son deneme vs önceki deneme neti. */
+export function SubjectCompareChart({ data, height = 260, format = formatNet, lastLabel = 'Son deneme', previousLabel = 'Önceki deneme', yTick }: {
   data: { subject: string; last: number; previous: number | null }[]; height?: number
+  format?: (n: number) => string; lastLabel?: string; previousLabel?: string
+  /** Y ekseni etiket biçimi (ör. dakikayı saate çevirmek için). */
+  yTick?: (n: number) => string
 }) {
   const hasPrev = data.some((d) => d.previous != null)
   return (
@@ -91,17 +94,17 @@ export function SubjectCompareChart({ data, height = 260 }: {
       <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barGap={2}>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis dataKey="subject" {...axisProps} interval={0} />
-        <YAxis {...axisProps} />
+        <YAxis {...axisProps} tickFormatter={yTick} />
         <Tooltip
           cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
           content={({ active, payload, label }) => active && payload?.length ? (
             <TooltipBox title={label}
-              rows={payload.map((p) => ({ label: p.name as string, value: formatNet(p.value as number), color: p.color }))} />
+              rows={payload.map((p) => ({ label: p.name as string, value: format(p.value as number), color: p.color }))} />
           ) : null}
         />
         {hasPrev && <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} iconType="circle" iconSize={8} />}
-        {hasPrev && <Bar isAnimationActive={false} dataKey="previous" name="Önceki deneme" fill={C2} radius={[4, 4, 0, 0]} maxBarSize={28} />}
-        <Bar isAnimationActive={false} dataKey="last" name="Son deneme" fill={C1} radius={[4, 4, 0, 0]} maxBarSize={28} />
+        {hasPrev && <Bar isAnimationActive={false} dataKey="previous" name={previousLabel} fill={C2} radius={[4, 4, 0, 0]} maxBarSize={28} />}
+        <Bar isAnimationActive={false} dataKey="last" name={lastLabel} fill={C1} radius={[4, 4, 0, 0]} maxBarSize={28} />
       </BarChart>
     </ResponsiveContainer>
   )
