@@ -170,6 +170,8 @@ export interface Dashboard {
   netTrend: { examId: number; name: string; date: string; net: number }[]
   thisWeekDaily: { date: string; minutes: number }[]
   weeklyTrend: { weekStart: string; minutes: number; goalMinutes: number }[]
+  upcoming: UpcomingItem[]
+  nextKpss: UpcomingItem | null
 }
 
 export interface WeakTopicRecommendation {
@@ -200,4 +202,77 @@ export interface TopicReview {
   stageAfter: number
   nextReviewOn: string
   notes: string | null
+}
+
+export type EventCategory = 'KPSS' | 'UNIVERSITY_EXAM' | 'GRADUATION' | 'PROJECT_DEADLINE' | 'INTERNSHIP' | 'APPLICATION' | 'OFFICIAL_ANNOUNCEMENT' | 'OTHER'
+export type VerificationStatus = 'UNVERIFIED' | 'VERIFIED'
+
+export interface CalendarEvent {
+  id: number
+  title: string
+  category: EventCategory
+  startDate: string
+  endDate: string | null
+  startTime: string | null
+  description: string | null
+  official: boolean
+  sourceUrl: string | null
+  publishedOn: string | null
+  verificationStatus: VerificationStatus
+  verifiedOn: string | null
+  daysUntil: number
+}
+
+export type CalendarEventInput = Omit<CalendarEvent, 'id' | 'daysUntil' | 'verifiedOn'> & { verifiedOn?: string | null }
+
+export interface Milestone {
+  id: number
+  title: string
+  targetDate: string
+  description: string | null
+  completedOn: string | null
+  daysUntil: number
+}
+
+export interface UpcomingItem {
+  kind: 'EVENT' | 'MILESTONE'
+  id: number
+  title: string
+  category: EventCategory | 'MILESTONE'
+  date: string
+  endDate: string | null
+  daysUntil: number
+  ongoing: boolean
+  official: boolean
+  verificationStatus: VerificationStatus | null
+}
+
+export interface PeriodReport {
+  kind: 'WEEKLY' | 'MONTHLY'
+  title: string
+  from: string
+  toInclusive: string
+  inProgress: boolean
+  goalMinutes: number
+  actualMinutes: number
+  previousMinutes: number
+  goalPercent: number
+  breakdown: { label: string; start: string; minutes: number }[]
+  tasksPlanned: number
+  tasksDone: number
+  tasksSkipped: number
+  plannedMinutes: number
+  questionsSolved: number
+  correct: number
+  wrong: number
+  accuracyPercent: number | null
+  previousAccuracyPercent: number | null
+  subjects: { subjectId: number | null; subjectName: string; subjectColor: string; minutes: number; previousMinutes: number; correct: number; wrong: number; previousCorrect: number; previousWrong: number }[]
+  completedTopics: { id: number; name: string; subjectName: string; completedOn: string }[]
+  reviewsDone: number
+  exams: { id: number; name: string; date: string; totalNet: number; changeFromPrevious: number | null }[]
+  improving: { area: string; text: string }[]
+  declining: { area: string; text: string }[]
+  suggestions: string[]
+  dataNotes: string[]
 }

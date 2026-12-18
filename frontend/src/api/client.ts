@@ -1,6 +1,7 @@
 import type {
   Dashboard, ExamType, MockExam, MockExamInput, Session, SessionOutcome, Settings,
   StudyType, Subject, Task, TaskInput, TaskStatus, Topic, TopicInput, TopicReview, WeakTopicReport,
+  CalendarEvent, CalendarEventInput, Milestone, PeriodReport, UpcomingItem,
 } from './types'
 
 /** Backend'in döndürdüğü RFC 7807 ProblemDetail'i taşıyan hata. */
@@ -64,6 +65,20 @@ export const api = {
   topicReviews: (id: number) => get<TopicReview[]>(`/topics/${id}/reviews`),
 
   weakTopics: () => get<WeakTopicReport>('/analysis/weak-topics'),
+
+  events: (from: string, to: string) => get<CalendarEvent[]>(`/calendar/events?from=${from}&to=${to}`),
+  createEvent: (e: CalendarEventInput) => post<CalendarEvent>('/calendar/events', e),
+  updateEvent: (id: number, e: CalendarEventInput) => put<CalendarEvent>(`/calendar/events/${id}`, e),
+  deleteEvent: (id: number) => del(`/calendar/events/${id}`),
+  upcoming: (days = 90, limit = 12) => get<UpcomingItem[]>(`/calendar/upcoming?days=${days}&limit=${limit}`),
+  milestones: () => get<Milestone[]>('/milestones'),
+  createMilestone: (m: { title: string; targetDate: string; description: string | null }) => post<Milestone>('/milestones', m),
+  updateMilestone: (id: number, m: { title: string; targetDate: string; description: string | null }) => put<Milestone>(`/milestones/${id}`, m),
+  completeMilestone: (id: number, completed: boolean) => patch<Milestone>(`/milestones/${id}/complete`, { completed }),
+  deleteMilestone: (id: number) => del(`/milestones/${id}`),
+
+  weeklyReport: (date?: string) => get<PeriodReport>(`/reports/weekly${date ? `?date=${date}` : ''}`),
+  monthlyReport: (month?: string) => get<PeriodReport>(`/reports/monthly${month ? `?month=${month}` : ''}`),
 
   tasks: (from: string, to: string) => get<Task[]>(`/tasks?from=${from}&to=${to}`),
   createTask: (t: TaskInput) => post<Task>('/tasks', t),

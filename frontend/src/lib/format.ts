@@ -1,4 +1,4 @@
-import type { Priority, StudyType, TaskStatus, TopicStatus } from '../api/types'
+import type { EventCategory, Priority, StudyType, TaskStatus, TopicStatus } from '../api/types'
 
 export const STUDY_TYPE_LABEL: Record<StudyType, string> = {
   LEARNING: 'Konu Öğrenme',
@@ -86,4 +86,35 @@ export function localDateTimeToISO(date: string, time: string): string {
 
 export function newRequestId(): string {
   return crypto.randomUUID()
+}
+
+export const CATEGORY_LABEL: Record<EventCategory, string> = {
+  KPSS: 'KPSS',
+  UNIVERSITY_EXAM: 'Üniversite sınavı',
+  GRADUATION: 'Mezuniyet',
+  PROJECT_DEADLINE: 'Proje teslimi',
+  INTERNSHIP: 'Staj',
+  APPLICATION: 'Başvuru',
+  OFFICIAL_ANNOUNCEMENT: 'Resmî duyuru',
+  OTHER: 'Diğer',
+}
+
+/** Kategori kimliği için doğrulanmış 8 renklik palet, sabit sırayla (renk kategoriye bağlı, sıraya değil). */
+export const CATEGORY_COLOR: Record<EventCategory, string> = {
+  KPSS: '#257de0',
+  UNIVERSITY_EXAM: '#f47230',
+  GRADUATION: '#00b894',
+  PROJECT_DEADLINE: '#f2a600',
+  INTERNSHIP: '#ee7fac',
+  APPLICATION: '#008a17',
+  OFFICIAL_ANNOUNCEMENT: '#6a4ce2',
+  OTHER: '#ec4647',
+}
+
+/** 0 -> "bugün", 1 -> "yarın", 5 -> "5 gün kaldı", -3 -> "3 gün gecikti" */
+export function daysLabel(n: number): string {
+  if (n === 0) return 'bugün'
+  if (n === 1) return 'yarın'
+  if (n < 0) return `${-n} gün gecikti`
+  return `${n} gün kaldı`
 }
