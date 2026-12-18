@@ -3,6 +3,7 @@ package com.kpssprep.subject;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -30,8 +31,20 @@ public final class SubjectDtos {
             TopicStatus status, Priority priority,
             Integer estimatedMinutes, long actualMinutes,
             Integer learningLevel, Instant lastStudiedAt,
-            LocalDate lastReviewedOn, LocalDate nextReviewOn, String notes
+            LocalDate lastReviewedOn, LocalDate nextReviewOn, int reviewStage, String notes
     ) {
+    }
+
+    public record ReviewRequest(
+            /** 1-2 Zor, 3 Orta, 4-5 Kolay */
+            @NotNull(message = "Değerlendirme zorunlu") @Min(1) @Max(5) Integer quality,
+            /** Boşsa bugün. */
+            LocalDate reviewedOn,
+            String notes
+    ) {
+    }
+
+    public record ReviewResponse(Long id, LocalDate reviewedOn, int quality, int stageAfter, LocalDate nextReviewOn, String notes) {
     }
 
     public record TopicRequest(

@@ -53,6 +53,10 @@ public class Topic extends AuditableEntity {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    /** Aralıklı tekrar döngüsündeki aşama (V2). Bkz. ReviewSchedule. */
+    @Column(name = "review_stage", nullable = false)
+    private int reviewStage;
+
     public Subject getSubject() { return subject; }
     public void setSubject(Subject subject) { this.subject = subject; }
     public String getName() { return name; }
@@ -71,6 +75,8 @@ public class Topic extends AuditableEntity {
     public void setNextReviewOn(LocalDate nextReviewOn) { this.nextReviewOn = nextReviewOn; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public int getReviewStage() { return reviewStage; }
+    public void setReviewStage(int reviewStage) { this.reviewStage = reviewStage; }
     public int getSortOrder() { return sortOrder; }
     public void setSortOrder(int sortOrder) { this.sortOrder = sortOrder; }
 }

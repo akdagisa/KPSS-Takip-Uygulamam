@@ -1,5 +1,7 @@
 package com.kpssprep.subject;
 
+import com.kpssprep.subject.SubjectDtos.ReviewRequest;
+import com.kpssprep.subject.SubjectDtos.ReviewResponse;
 import com.kpssprep.subject.SubjectDtos.TopicRequest;
 import com.kpssprep.subject.SubjectDtos.TopicResponse;
 import jakarta.validation.Valid;
@@ -7,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -40,6 +43,17 @@ public class TopicController {
     @PutMapping("/{id}")
     public TopicResponse update(@PathVariable Long id, @Valid @RequestBody TopicRequest request) {
         return topics.update(id, request);
+    }
+
+    /** Tekrar yapıldı: değerlendirmeye göre sonraki tekrar planlanır. */
+    @PostMapping("/{id}/reviews")
+    public TopicResponse review(@PathVariable Long id, @Valid @RequestBody ReviewRequest request) {
+        return topics.review(id, request);
+    }
+
+    @GetMapping("/{id}/reviews")
+    public List<ReviewResponse> reviews(@PathVariable Long id) {
+        return topics.reviewHistory(id);
     }
 
     @DeleteMapping("/{id}")
