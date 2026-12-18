@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { BarChart3, Bot, BookOpen, CalendarDays, CalendarRange, FileBarChart, ClipboardList, LayoutDashboard, Lightbulb, Menu, Moon, Palette, Settings, Sun, Timer } from 'lucide-react'
+import { Bot, BookOpen, CalendarDays, CalendarRange, FileBarChart, ClipboardList, LayoutDashboard, Lightbulb, Menu, Moon, Palette, Settings, Sun, Timer } from 'lucide-react'
+import logoUrl from '../assets/logo.svg'
 import { useState } from 'react'
 import { THEME_LABEL, useTheme } from '../lib/hooks'
 import { IS_DEMO } from '../lib/demo'
@@ -42,7 +43,7 @@ export default function Layout() {
 
   const brand = (
     <div className="flex items-center gap-2 px-2">
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white"><BarChart3 size={18} /></div>
+      <img src={logoUrl} alt="" className="h-9 w-9" />
       <div>
         <div className="text-sm font-semibold leading-tight">KPSS 2028</div>
         <div className="text-xs text-slate-500">Hazırlık Merkezi</div>
