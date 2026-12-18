@@ -18,10 +18,11 @@ const axisProps = { stroke: AXIS, tick: { fill: AXIS, fontSize: 12 }, tickLine: 
  * Neden: veri boşken grafik kütüphanesi 0–1 dk gibi bir aralık seçip "0,1 sa, 0,1 sa, 0 sa" gibi
  * yuvarlanınca tekrarlanan etiketler gösteriyordu. Ekseni biz belirleyince en az "0 sa / 1 sa" görünür.
  */
-export function hourTicks(maxMinutes: number, maxTickCount = 5): number[] {
-  const hours = Math.max(1, Math.ceil(maxMinutes / 60))
-  // "Yuvarlak" adımlar (1, 2, 5, 10 ...) okunması kolay eksen verir: 0, 7, 14 yerine 0, 10, 20.
-  const stepHours = [1, 2, 5, 10, 20, 50, 100].find((s) => hours / s <= maxTickCount - 1) ?? Math.ceil(hours / (maxTickCount - 1))
+export function hourTicks(maxMinutes: number, maxTickCount = 6): number[] {
+  // En az 0–5 saat gösterilir; böylece eksen her zaman 0, 1, 2, 3, 4, 5 sa gibi okunur.
+  const hours = Math.max(5, Math.ceil(maxMinutes / 60))
+  // "Yuvarlak" adımlar (1, 2, 3, 5, 10 ...) okunması kolay eksen verir: 0, 7, 14 yerine 0, 5, 10.
+  const stepHours = [1, 2, 3, 5, 10, 20, 50, 100].find((s) => hours / s <= maxTickCount - 1) ?? Math.ceil(hours / (maxTickCount - 1))
   const top = Math.ceil(hours / stepHours) * stepHours
   const ticks: number[] = []
   for (let h = 0; h <= top; h += stepHours) ticks.push(h * 60)
