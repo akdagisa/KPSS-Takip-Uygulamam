@@ -327,3 +327,28 @@ export interface DailyQuote {
   /** Uygun söz yoksa (tüm türler kapalı) null */
   quote: Quote | null
 }
+
+// ---------------------------------------------------------------- Hazır konu şablonları
+export interface CurriculumSubjectPreview {
+  templateName: string
+  questions: string
+  matchedSubjectId: number | null
+  matchedSubjectName: string | null
+  newTopics: string[]
+  alreadyExisting: number
+}
+
+export interface CurriculumPreview {
+  id: string
+  title: string
+  note: string
+  checkedOn: string
+  sources: string[]
+  subjects: CurriculumSubjectPreview[]
+}
+
+export interface CurriculumApplyResult {
+  createdSubjects: number
+  addedTopics: number
+  skippedTopics: number
+}

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { ListPlus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '../api/client'
 import type { Priority, Subject, Topic, TopicInput, TopicStatus } from '../api/types'
 import { useAsync } from '../lib/hooks'
 import { formatDate, formatMinutes, PRIORITY_LABEL, TOPIC_STATUS_LABEL } from '../lib/format'
 import { Button, Card, cx, EmptyState, ErrorBanner, Field, Loading, Modal, numOrNull, PageHeader, ProgressBar } from '../components/ui'
 import { PriorityBadge, SubjectDot } from '../components/StatusBadges'
+import { CurriculumImportModal } from '../components/CurriculumImportModal'
 
 const COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
 
@@ -14,6 +15,8 @@ export default function SubjectsPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [subjectModal, setSubjectModal] = useState<{ open: boolean; edit?: Subject }>({ open: false })
   const [error, setError] = useState<string | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
+  const [topicsVersion, setTopicsVersion] = useState(0)   // içe aktarmadan sonra konu panelini yenilemek için
 
   const list = subjects.data ?? []
   const selected = list.find((s) => s.id === selectedId) ?? list[0]
@@ -36,11 +39,16 @@ export default function SubjectsPage() {
   return (
     <>
       <PageHeader title="Dersler & Konular" subtitle="Dersleri ve konuları kendin tanımlarsın; hiçbir sınav yapısı sabit değildir."
-        actions={<Button onClick={() => setSubjectModal({ open: true })}><Plus size={16} /> Ders ekle</Button>} />
+        actions={<>
+          <Button variant="secondary" onClick={() => setImportOpen(true)}><ListPlus size={16} /> KPSS konularını ekle</Button>
+          <Button onClick={() => setSubjectModal({ open: true })}><Plus size={16} /> Ders ekle</Button>
+        </>} />
       <ErrorBanner message={error ?? subjects.error} />
 
       {subjects.loading && !subjects.data ? <Loading /> : list.length === 0 ? (
-        <EmptyState title="Henüz ders yok">İlk dersini ekleyerek başla (ör. Türkçe, Matematik…).</EmptyState>
+        <EmptyState title="Henüz ders yok">
+          İlk dersini ekleyerek başla (ör. Türkçe, Matematik…) ya da <button className="font-medium text-blue-600 underline" onClick={() => setImportOpen(true)}>KPSS Lisans konularını hazır ekle</button>.
+        </EmptyState>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_1fr]">
           <Card className="h-fit p-2!">
@@ -59,12 +67,15 @@ export default function SubjectsPage() {
             </ul>
           </Card>
           {selected && (
-            <TopicsPanel key={selected.id} subject={selected} onChanged={subjects.reload}
+            <TopicsPanel key={`${selected.id}-${topicsVersion}`} subject={selected} onChanged={subjects.reload}
               onEditSubject={() => setSubjectModal({ open: true, edit: selected })}
               onDeleteSubject={() => removeSubject(selected)} />
           )}
         </div>
       )}
+
+      <CurriculumImportModal open={importOpen} templateId="kpss-lisans-gygk" onClose={() => setImportOpen(false)}
+        onApplied={async () => { await subjects.reload(); setTopicsVersion((v) => v + 1) }} />
 
       <SubjectModal state={subjectModal} onClose={() => setSubjectModal({ open: false })}
         onSaved={async (s) => { setSubjectModal({ open: false }); await subjects.reload(); setSelectedId(s.id) }} />

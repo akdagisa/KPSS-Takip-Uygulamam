@@ -111,6 +111,8 @@ Tümü `/api` altında, JSON. Hatalar RFC 7807 `ProblemDetail` formatında.
 | GET / PUT / DELETE | `/mock-exams/{id}` | |
 | GET | `/dashboard` | Tüm dashboard verisi tek çağrıda |
 | GET | `/stats/weekly?weeks=8` | Haftalık süre serisi (plan / hedef / gerçekleşen) |
+| GET | `/curriculum-templates/{id}/preview` | Hazır konu şablonu önizlemesi (hiçbir şey değiştirmez) |
+| POST | `/curriculum-templates/{id}/apply` | `{ "createMissingSubjects": true }` — yalnızca eksik konuları ekler, tekrar çalıştırılabilir |
 | GET | `/quotes/today` | Günün sözü (tarihe göre seçilir; uygun söz yoksa `quote: null`) — V4 |
 | GET / POST | `/quotes` | Sözleri listele / kendi sözünü ekle (kaynak zorunlu, aynı metin 409) |
 | PATCH / DELETE | `/quotes/{id}` | `{ "active": false }` ile kapat / sil (hazır sözler silinmez, 400) |

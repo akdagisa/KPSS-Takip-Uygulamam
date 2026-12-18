@@ -40,6 +40,7 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Phase 4c — Tam yedek / geri yükleme, CSV dışa aktarma, otomatik günlük yedek | ✅ Tamamlandı ve test edildi |
 | Yapay zekâ — Hızlı kayıt + Koçum (yerel Ollama) | ✅ Entegrasyon test edildi (sahte Ollama ile) · ⚠️ gerçek modelle (qwen2.5:7b) deneme sürüyor: [docs/03-ai-setup.md](docs/03-ai-setup.md) |
 | Günün sözü — ayet, kaynaklı özlü söz ve atasözleri (Flyway V4); kendi sözünü ekleme, tür seçimi; yedeğe dahil | ✅ Tamamlandı ve test edildi |
+| Hazır konu şablonu — KPSS Lisans GY-GK (7 ders, 75 konu, kaynaklı); önizleme + yalnızca eksikleri ekleme | ✅ Tamamlandı ve test edildi |
 | Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
 
 **Neler doğrulandı?** (18 Aralık 2026)

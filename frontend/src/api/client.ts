@@ -3,7 +3,7 @@ import type {
   StudyType, Subject, Task, TaskInput, TaskStatus, Topic, TopicInput, TopicReview, WeakTopicReport,
   CalendarEvent, CalendarEventInput, Milestone, PeriodReport, UpcomingItem,
   AiStatus, ChatTurn, CoachReply, SessionDraft,
-  DailyQuote, Quote, QuoteCategory,
+  DailyQuote, Quote, QuoteCategory, CurriculumApplyResult, CurriculumPreview,
 } from './types'
 
 /** Backend'in döndürdüğü RFC 7807 ProblemDetail'i taşıyan hata. */
@@ -78,6 +78,10 @@ export const api = {
   updateMilestone: (id: number, m: { title: string; targetDate: string; description: string | null }) => put<Milestone>(`/milestones/${id}`, m),
   completeMilestone: (id: number, completed: boolean) => patch<Milestone>(`/milestones/${id}/complete`, { completed }),
   deleteMilestone: (id: number) => del(`/milestones/${id}`),
+
+  curriculumPreview: (id: string) => get<CurriculumPreview>(`/curriculum-templates/${id}/preview`),
+  applyCurriculum: (id: string, createMissingSubjects: boolean) =>
+    post<CurriculumApplyResult>(`/curriculum-templates/${id}/apply`, { createMissingSubjects }),
 
   quoteToday: () => get<DailyQuote>('/quotes/today'),
   quotes: () => get<Quote[]>('/quotes'),
