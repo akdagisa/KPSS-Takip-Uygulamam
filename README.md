@@ -29,16 +29,17 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Phase 4a — Eksik konu analizi, aralıklı tekrar sistemi (Flyway V2), Yumuşak tema | ✅ Tamamlandı ve test edildi |
 | Phase 4b — Takvim, resmî tarih doğrulaması, kilometre taşları (Flyway V3), haftalık/aylık raporlar | ✅ Tamamlandı ve test edildi |
 | Phase 4c — Tam yedek / geri yükleme, CSV dışa aktarma, otomatik günlük yedek | ✅ Tamamlandı ve test edildi |
+| Yapay zekâ — Hızlı kayıt + Koçum (yerel Ollama) | ✅ Entegrasyon test edildi (sahte Ollama ile) · ⚠️ gerçek modelle deneme bekliyor: [docs/03-ai-setup.md](docs/03-ai-setup.md) |
 | Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
 
 **Neler doğrulandı?** (18 Aralık 2026)
-- `mvn test`: 62 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
+- `mvn test`: 82 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
 - Uygulama gerçek PostgreSQL 16'ya karşı çalıştırıldı: Flyway migration + Hibernate şema doğrulaması başarılı; **79 uçtan uca API kontrolü** geçti; V1 → V2 → V3 migration'ları verisi olan veritabanında veri kaybı olmadan uygulandı (çift kayıt engelleme, çakışma, kronometre, net snapshot'ı, görev taşıma, silme kısıtları, doğrulama mesajları).
 - Frontend: `tsc` + `vite build` temiz; tüm sayfalar açık/koyu temada görsel olarak kontrol edildi.
 
 ## Kurulum
 
-Gerekenler: **Java 21**, **Maven 3.9+**, **Node.js 20.19+** (veya 22+), **Docker Desktop**.
+Gerekenler: **Java 21**, **Maven 3.9+**, **Node.js 20.19+** (veya 22+), **Docker Desktop**. Yapay zekâ özellikleri için opsiyonel: **Ollama** + `qwen2.5:7b` ([kurulum](docs/03-ai-setup.md)).
 
 ```bash
 git clone https://github.com/akdagisa/KPSS-Takip-Uygulamam.git
@@ -110,5 +111,5 @@ Tüm endpoint listesi: [docs/02-system-design.md#3-api-endpoint-listesi-mvp](doc
 - Spring Boot 3.5 hattının açık kaynak desteği 2026 ortasında bitti; Phase 5'te **Spring Boot 4.x**'e geçiş planlanıyor.
 - Haftalık hedefin geçmişi tutulmuyor; geçmiş haftalar mevcut hedefle karşılaştırılıyor.
 - Gece yarısını geçen oturum, başladığı güne yazılıyor.
-- Sonraki aşama: yerel, açık kaynak bir LLM (Ollama) ile yapay zekâ destekli özellikler.
+- Yapay zekâ özellikleri sahte bir Ollama sunucusuyla uçtan uca test edildi; gerçek modelle cevap kalitesi henüz ölçülmedi.
 - Konu tamamlanma tarihi V3 ile tutulmaya başlandı; daha önce tamamlanan konular raporlarda "tarihi bilinmiyor" olarak not edilir.
