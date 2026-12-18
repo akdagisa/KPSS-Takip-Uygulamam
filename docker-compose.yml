@@ -6,9 +6,11 @@ services:
     environment:
       POSTGRES_DB: kpss
       POSTGRES_USER: kpss
-      POSTGRES_PASSWORD: kpss
+      # Şifre repo kökündeki .env dosyasından gelir (KPSS-Baslat ilk açılışta rastgele üretir).
+      # Not: bu değişken yalnızca veritabanı İLK kurulurken kullanılır; sonraki değişiklikleri baslat.ps1 uygular.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-kpss}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"   # yalnızca bu bilgisayardan erişim (yurt ağına kapalı)
     volumes:
       - kpss-data:/var/lib/postgresql/data   # veriler konteyner silinse de kalır
     healthcheck:

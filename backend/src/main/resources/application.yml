@@ -1,6 +1,12 @@
 spring:
   application:
     name: kpss-prep
+  config:
+    # Gizli ayarlar (veritabanı şifresi, yedek klasörü) repo kökündeki .env dosyasında durur ve git'e girmez.
+    # Backend klasöründen (mvnw) ya da repo kökünden (jar) çalıştırılabildiği için iki yol da denenir.
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/kpss}
     username: ${DB_USER:kpss}
@@ -21,6 +27,9 @@ spring:
 
 server:
   port: 8080
+  # Yalnızca bu bilgisayardan erişilebilir. 0.0.0.0 olsaydı aynı Wi-Fi'daki herkes (yurt ağı!)
+  # verilere, yedek indirme ve geri yükleme uçlarına ulaşabilirdi.
+  address: ${SERVER_ADDRESS:127.0.0.1}
 
 app:
   ai:

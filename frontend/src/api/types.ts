@@ -352,3 +352,13 @@ export interface CurriculumApplyResult {
   addedTopics: number
   skippedTopics: number
 }
+
+// ---------------------------------------------------------------- Otomatik yedek
+export interface AutoBackupStatus {
+  /** Yedeklerin yazıldığı klasörün tam yolu (ör. Google Drive) */
+  dir: string
+  lastFile: string | null
+  lastAt: string | null
+  count: number
+  lastError: string | null
+}

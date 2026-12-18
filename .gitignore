@@ -21,3 +21,6 @@ frontend/dist-demo/
 # Backend içine paketlenen arayüz (npm run build:app üretir)
 backend/src/main/resources/static/
 scripts/.yeniden-baslatiliyor
+
+# Gizli yerel ayarlar: veritabanı şifresi, yedek klasörü (KPSS-Baslat üretir)
+.env

@@ -3,7 +3,7 @@ import type {
   StudyType, Subject, Task, TaskInput, TaskStatus, Topic, TopicInput, TopicReview, WeakTopicReport,
   CalendarEvent, CalendarEventInput, Milestone, PeriodReport, UpcomingItem,
   AiStatus, ChatTurn, CoachReply, SessionDraft,
-  DailyQuote, Quote, QuoteCategory, CurriculumApplyResult, CurriculumPreview,
+  DailyQuote, Quote, QuoteCategory, CurriculumApplyResult, CurriculumPreview, AutoBackupStatus,
 } from './types'
 
 /** Backend'in döndürdüğü RFC 7807 ProblemDetail'i taşıyan hata. */
@@ -95,6 +95,8 @@ export const api = {
   quickLog: (text: string) => post<SessionDraft>('/ai/quick-log', { text }),
   coach: (messages: ChatTurn[]) => post<CoachReply>('/ai/coach', { messages }),
 
+  autoBackupStatus: () => get<AutoBackupStatus | undefined>('/backup/auto'),
+  runAutoBackup: () => post<AutoBackupStatus>('/backup/auto/run', {}),
   exportBackup: () => get<Record<string, unknown>>('/export/backup'),
   restoreBackup: (file: unknown) => post<{ restored: Record<string, number> }>('/import/backup?confirm=REPLACE_ALL', file),
 

@@ -55,7 +55,10 @@ Kurulum bir kez yapıldıktan sonra (aşağıdaki **Kurulum** bölümü) komut y
 | Dosya | Ne yapar |
 |---|---|
 | **`KPSS-Baslat.bat`** | Docker'ı ve veritabanını açar, arayüz değiştiyse derler, backend'i başlatır ve uygulamayı kendi penceresinde açar (http://localhost:8080). Pencere açık kaldıkça uygulama çalışır. |
+| **`KPSS-Yedek-Klasoru.bat`** | Otomatik günlük yedeklerin yazılacağı klasörü seçer (Google Drive'ı kendisi bulur). Eski yedekleri yeni klasöre kopyalar. |
 | **`KPSS-Guncelle.bat`** | GitHub'daki son sürümü indirir (`git pull`), gelen commit'leri ve değişen dosyaları gösterir, istersen uygulamayı yeni haliyle yeniden başlatır. Commit edilmemiş yerel değişikliğin varsa hiçbir şeye dokunmaz. |
+
+**Güvenlik ve gizli ayarlar:** Uygulama ve veritabanı yalnızca bu bilgisayardan erişilebilir (`127.0.0.1`); aynı Wi-Fi'daki başkaları ulaşamaz. Veritabanı şifresi ilk açılışta rastgele üretilip repo kökündeki **`.env`** dosyasına yazılır; bu dosya git'e girmez. `.env` silinirse bir sonraki açılışta yeni şifre üretilip veritabanına uygulanır, veriler kaybolmaz.
 
 İpucu: `KPSS-Baslat.bat` için masaüstüne kısayol oluşturabilir (sağ tık → *Kısayol oluştur*), açılan pencerede Chrome menüsünden **Yayınla, kaydet ve paylaş → Uygulama olarak yükle** ile Başlat menüsüne mor saat simgesiyle ekleyebilirsin.
 

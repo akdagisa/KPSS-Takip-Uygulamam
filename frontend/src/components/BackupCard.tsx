@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
-import { AlertTriangle, Download, FileSpreadsheet, Upload } from 'lucide-react'
+import { AlertTriangle, CloudUpload, Download, FileSpreadsheet, FolderSync, Upload } from 'lucide-react'
 import { api } from '../api/client'
-import { toISODate } from '../lib/format'
+import { formatDateTime, toISODate } from '../lib/format'
+import { useAsync } from '../lib/hooks'
 import { Button, Card, ErrorBanner, Modal } from './ui'
 import { IS_DEMO } from '../lib/demo'
 
@@ -14,6 +15,7 @@ const CSV_SETS = [
 const SECTION_LABEL: Record<string, string> = {
   subjects: 'ders', topics: 'konu', topicReviews: 'tekrar', tasks: 'görev', sessions: 'oturum',
   examTypes: 'sınav türü', mockExams: 'deneme', calendarEvents: 'takvim etkinliği', milestones: 'kilometre taşı',
+  quotes: 'söz',
 }
 
 function saveJson(data: unknown, filename: string) {
@@ -79,6 +81,7 @@ export function BackupCard() {
   return (
     <Card title="Veri ve yedekleme">
       <div className="flex flex-col gap-4 text-sm">
+        {!IS_DEMO && <AutoBackupStatusBox />}
         <div>
           <a href="/api/export/backup" download onClick={demoBlock} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 font-medium text-white hover:bg-blue-700">
             <Download size={15} /> Tam yedeği indir (JSON)
@@ -132,5 +135,50 @@ export function BackupCard() {
         )}
       </Modal>
     </Card>
+  )
+}
+
+/** Otomatik günlük yedek: nereye yazılıyor, en son ne zaman alındı. Klasör KPSS-Yedek-Klasoru.bat ile değiştirilir. */
+function AutoBackupStatusBox() {
+  const status = useAsync(api.autoBackupStatus)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const s = status.data
+  if (!s) return null
+  const isDefault = /[\\/]backend[\\/]backups$/i.test(s.dir)
+
+  async function runNow() {
+    setBusy(true)
+    try {
+      status.setData(await api.runAutoBackup())
+      setError(null)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+      <div className="flex items-start gap-2">
+        <FolderSync size={16} className="mt-0.5 shrink-0 text-slate-500" />
+        <div className="min-w-0 flex-1">
+          <div className="font-medium">Otomatik günlük yedek</div>
+          <div className="mt-0.5 break-all text-xs text-slate-500">{s.dir}</div>
+          <div className="mt-1 text-xs text-slate-500">
+            {s.lastAt ? `Son yedek: ${formatDateTime(s.lastAt)} · klasörde ${s.count} yedek` : 'Henüz yedek alınmadı'}
+          </div>
+          {isDefault && (
+            <div className="mt-1.5 text-xs text-amber-700 dark:text-amber-400">
+              Yedekler bilgisayarınla aynı diskte. Google Drive gibi bir klasöre yönlendirmek için proje klasöründeki
+              <b> KPSS-Yedek-Klasoru.bat</b> dosyasına çift tıkla.
+            </div>
+          )}
+          {(error ?? s.lastError) && <div className="mt-1.5 text-xs text-red-600">{error ?? `Son deneme başarısız: ${s.lastError}`}</div>}
+        </div>
+        <Button size="sm" variant="secondary" onClick={runNow} disabled={busy}><CloudUpload size={14} /> Şimdi yedekle</Button>
+      </div>
+    </div>
   )
 }

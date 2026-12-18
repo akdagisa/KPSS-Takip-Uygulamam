@@ -315,6 +315,29 @@ git log --oneline | Select-Object -First 15
 
 **Kendin dene:** `KPSS-Baslat.bat` açıkken tarayıcıda http://localhost:8080/api/olmayan adresine git (404 JSON gelir), sonra http://localhost:8080/coach adresinde F5'e bas (sayfa açılır). Farkın nedenini `SpaFallbackConfig` içinde bul.
 
+## 13.6 Güvenlik ayarı: kim erişebilir, şifre nerede?
+
+**Ne?** Üç değişiklik:
+1. Backend `127.0.0.1` adresini dinliyor (`server.address`), veritabanı portu da yalnızca `127.0.0.1`'e açılıyor (`docker-compose.yml`).
+2. Veritabanı şifresi kodda değil, git'e girmeyen `.env` dosyasında. İlk açılışta kriptografik olarak rastgele 32 karakter üretiliyor.
+3. Yedekler istenirse Google Drive gibi başka bir konuma yazılıyor (`BACKUP_DIR`).
+
+**Neden?**
+- `0.0.0.0` "bütün ağ kartlarından gelen bağlantıları kabul et" demektir. Yurt Wi-Fi'ında aynı ağdaki biri `senin-ip:8080` adresini açıp verilerine, yedek indirme ve geri yükleme uçlarına ulaşabilirdi. `127.0.0.1` (localhost) ise yalnızca bilgisayarın kendisi demektir.
+- İlk şifre `kpss`'ti, çünkü başlangıçta herkesin aynı komutlarla kurabileceği bir *geliştirme varsayılanı* olarak düşünülmüştü. Ama kodda duran şifre GitHub'da herkese açıktır; gerçek kullanımda her kurulumun kendi şifresi olmalı. Ağ kapalı olsa bile **katmanlı savunma** (*defense in depth*) iyi bir alışkanlık: bir katman açık kalırsa diğeri korur.
+- Yedeğin asıl düşmanı diskin kendisi: bozulma, çalınma, yanlışlıkla silme. Bilgisayarla aynı diskteki yedek bunlara karşı korumaz.
+
+**Projede nerede?**
+- `application.yml` → `spring.config.import: optional:file:../.env[.properties]`: Spring Boot `.env`'yi bir ayar dosyası gibi okur.
+- `scripts/ortak.ps1` → `YeniSifre`, `EnvYaz`. `scripts/baslat.ps1` → `ALTER USER ... PASSWORD`.
+- `backup/AutoBackupScheduler.java` → Drive'da atomik taşıma desteklenmezse normal taşımaya düşer.
+
+**İki öğretici ayrıntı:**
+- *Neden şifreyi her açılışta `ALTER USER` ile uyguluyoruz?* `POSTGRES_PASSWORD` yalnızca veritabanı **ilk kez** oluşturulurken okunur. Mevcut veritabanında şifreyi değiştirmenin yolu SQL komutudur. Komut, konteynerin içinden bağlanarak (eski şifreyi bilmeden) ve *stdin* ile gönderiliyor; böylece şifre komut satırında görünmüyor.
+- *Neden `.env`'de "ı" yerine `\u0131` yazıyor?* Spring Boot `.properties` dosyalarını ISO-8859-1 olarak okur; UTF-8 "ı" harfi "Ä±" gibi bozulur. Bunu gerçek bir testle gördük. Çözüm `.properties` dosyalarının standart kaçış biçimi `\uXXXX`.
+
+**Kendin dene:** Uygulama açıkken telefonundan (aynı Wi-Fi) `http://bilgisayarın-ip:8080` adresini açmayı dene: bağlanamaman gerekiyor.
+
 ## 14. Hata günlüğü
 
 Bu projede **gerçekten** yaşadığımız hatalar. Her biri genel bir derse işaret ediyor.

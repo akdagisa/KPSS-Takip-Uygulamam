@@ -30,7 +30,15 @@ if ($LASTEXITCODE -ne 0) {
 }
 Tamam 'Docker hazır.'
 
-docker compose up -d *> $null       # docker-compose.yml'deki postgres konteynerini başlatır (zaten açıksa dokunmaz)
+# Veritabanı şifresi: ilk açılışta rastgele üretilip .env'ye yazılır. docker compose ve Spring Boot ikisi de oradan okur.
+$ayarlar = EnvOku
+if (-not $ayarlar['DB_PASSWORD']) {
+    EnvYaz 'DB_PASSWORD' (YeniSifre)
+    $ayarlar = EnvOku
+    Bilgi 'Güçlü bir veritabanı şifresi üretildi ve .env dosyasına kaydedildi (GitHub''a gönderilmez).'
+}
+
+docker compose up -d *> $null       # postgres konteynerini başlatır; ayar değiştiyse yeniden oluşturur (veriler volume'da kalır)
 if ($LASTEXITCODE -ne 0) { Dur "Veritabanı konteyneri başlatılamadı. Elle denemek için: docker compose up -d" }
 $sure = 0
 do {
@@ -39,7 +47,12 @@ do {
     Start-Sleep -Seconds 2; $sure += 2
 } while ($sure -lt 60)
 if ($durum -ne 'healthy') { Dur 'Veritabanı 60 saniyede hazır olmadı.' }
-Tamam 'Veritabanı hazır (kpss-postgres). Verilerin Docker "volume" içinde saklanıyor.'
+# Şifreyi veritabanına uygula. POSTGRES_PASSWORD yalnızca İLK kurulumda kullanıldığı için mevcut veritabanında
+# şifreyi bu komut değiştirir. Konteynerin içinden bağlandığımız için eski şifreyi bilmek gerekmez.
+# Komut stdin ile gönderilir: şifre işlem listesinde (komut satırında) görünmez. Her açılışta güvenle tekrar edilebilir.
+"ALTER USER kpss WITH PASSWORD '$($ayarlar['DB_PASSWORD'])';" | docker exec -i kpss-postgres psql -q -U kpss -d kpss *> $null
+if ($LASTEXITCODE -ne 0) { Dur 'Veritabanı şifresi uygulanamadı.' }
+Tamam 'Veritabanı hazır (kpss-postgres, yalnızca bu bilgisayardan erişilebilir). Verilerin Docker "volume" içinde saklanıyor.'
 
 # 3) Arayüz: React kodu derlenip backend'in static klasörüne yazılır; böylece tek adres yeter.
 #    Sadece gerekirse derleriz: hiç derlenmemişse ya da frontend dosyaları son derlemeden yeniyse.

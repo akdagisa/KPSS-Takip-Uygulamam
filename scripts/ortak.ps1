@@ -20,6 +20,45 @@ function Dur([string]$metin) {
     exit 1
 }
 
+# ---- .env: gizli yerel ayarlar (git'e girmez). Spring Boot bu dosyayı .properties olarak okur:
+#      ters bölü kaçış karakteridir ve Türkçe harfler bozulur. Bu yüzden yazarken yollar "/" ile,
+#      ASCII dışı harfler \uXXXX kaçış koduyla yazılır (ör. "Drive'ım" -> "Drive'\u0131m").
+$EnvDosyasi = Join-Path $Root '.env'
+
+function EnvOku {
+    $sonuc = @{}
+    if (Test-Path $EnvDosyasi) {
+        foreach ($satir in Get-Content $EnvDosyasi) {
+            if ($satir -match '^\s*([A-Z_]+)\s*=(.*)$') { $sonuc[$Matches[1]] = $Matches[2] }
+        }
+    }
+    return $sonuc
+}
+
+function EnvKacisli([string]$deger) {
+    $deger = $deger -replace '\\', '/'
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($ch in $deger.ToCharArray()) {
+        if ([int]$ch -lt 128) { [void]$sb.Append($ch) } else { [void]$sb.AppendFormat('\u{0:x4}', [int]$ch) }
+    }
+    return $sb.ToString()
+}
+
+function EnvYaz([string]$anahtar, [string]$deger) {
+    $satirlar = @()
+    if (Test-Path $EnvDosyasi) { $satirlar = @(Get-Content $EnvDosyasi | Where-Object { $_ -notmatch "^\s*$anahtar\s*=" }) }
+    $satirlar += "$anahtar=$(EnvKacisli $deger)"
+    [System.IO.File]::WriteAllLines($EnvDosyasi, [string[]]$satirlar, (New-Object System.Text.UTF8Encoding $false))
+}
+
+# Kriptografik rastgele, yalnızca harf ve rakam (SQL ve URL içinde kaçış gerektirmesin diye).
+function YeniSifre([int]$uzunluk = 32) {
+    $harfler = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'.ToCharArray()
+    $bytes = New-Object byte[] $uzunluk
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    return -join ($bytes | ForEach-Object { $harfler[$_ % $harfler.Length] })
+}
+
 # Uygulama şu an açık mı? Backend'e küçük bir istek atıp cevap gelip gelmediğine bakar.
 function UygulamaAcikMi {
     try { Invoke-WebRequest "$AppUrl/api/settings" -UseBasicParsing -TimeoutSec 2 | Out-Null; return $true }
