@@ -3,11 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <!-- Sekme ve pencere simgeleri: her boyut için ayrı çizilmiş PNG (büyütme yok → bulanıklık yok).
+         favicon.ico içinde 16/24/32/48/64/256 hepsi bir arada; Windows ihtiyacı olanı seçer. -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <!-- PWA: Chrome/Edge "Uygulama olarak yükle" için manifest; masaüstünde kendi penceresinde açılır -->
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#6d5bd0" />
+    <meta name="theme-color" content="#6d4fe0" />
     <title>KPSS 2028 Hazırlık</title>
     <script>
       // Tema, ilk boyamadan önce uygulanır (beyaz ekran yanıp sönmesin).
