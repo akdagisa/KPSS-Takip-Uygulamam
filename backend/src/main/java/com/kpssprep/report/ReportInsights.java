@@ -54,8 +54,7 @@ public final class ReportInsights {
             }
         }
         subjectNetChange.forEach((subject, delta) -> {
-            String text = subject + ": son denemede net " + (delta.signum() >= 0 ? "+" : "") + delta.stripTrailingZeros().toPlainString()
-                    + " değişti (bir önceki denemeye göre)";
+            String text = subject + ": son denemede net " + signedTr(delta) + " değişti (bir önceki denemeye göre)";
             if (delta.compareTo(MIN_NET_DELTA) >= 0) up.add(new Insight(subject, text));
             else if (delta.compareTo(MIN_NET_DELTA.negate()) <= 0) down.add(new Insight(subject, text));
         });
@@ -64,6 +63,12 @@ public final class ReportInsights {
                     + MIN_ANSWERS + " soru gerekli.");
         }
         return new Trends(up, down, notes);
+    }
+
+    /** Türkçe sayı biçimi: ondalık ayırıcı virgül, işaret her zaman yazılır (ör. +4,50 / -2,25). */
+    static String signedTr(BigDecimal v) {
+        String n = v.setScale(2, java.math.RoundingMode.HALF_UP).abs().toPlainString().replace('.', ',');
+        return (v.signum() < 0 ? "-" : "+") + n;
     }
 
     /** Gelecek dönem için kurala dayalı, gerekçeli öneriler. */
@@ -89,7 +94,7 @@ public final class ReportInsights {
             out.add(overdueReviews + " konunun tekrarı gecikmiş durumda. Analiz sayfasından tekrar takvimini kontrol et.");
         }
         for (Insight d : declining) {
-            out.add(d.area() + " için yanlış analizi oturumu planla (" + d.text().substring(d.text().indexOf(':') + 2) + ").");
+            out.add(d.area() + " için yanlış analizi oturumu planla: " + d.text().substring(d.text().indexOf(':') + 2) + ".");
         }
         if (!priorityTopics.isEmpty()) {
             out.add("Eksik konu analizine göre öncelikli konular: " + String.join(", ", priorityTopics) + ".");

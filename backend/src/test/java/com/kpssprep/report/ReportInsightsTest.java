@@ -44,8 +44,8 @@ class ReportInsightsTest {
         change.put("Tarih", new BigDecimal("-2.50"));
         change.put("Coğrafya", new BigDecimal("1.00")); // eşik altı
         var t = ReportInsights.trends(List.of(), change);
-        assertThat(t.improving()).singleElement().satisfies(i -> assertThat(i.text()).contains("+3.25"));
-        assertThat(t.declining()).singleElement().satisfies(i -> assertThat(i.text()).contains("-2.5"));
+        assertThat(t.improving()).singleElement().satisfies(i -> assertThat(i.text()).contains("+3,25"));
+        assertThat(t.declining()).singleElement().satisfies(i -> assertThat(i.text()).contains("-2,50"));
     }
 
     @Test
@@ -56,7 +56,8 @@ class ReportInsightsTest {
         assertThat(s).anySatisfy(x -> assertThat(x).contains("3/8 görev atlandı"));
         assertThat(s).anySatisfy(x -> assertThat(x).contains("Coğrafya"));
         assertThat(s).anySatisfy(x -> assertThat(x).contains("2 konunun tekrarı gecikmiş"));
-        assertThat(s).anySatisfy(x -> assertThat(x).startsWith("Matematik için yanlış analizi"));
+        assertThat(s).anySatisfy(x -> assertThat(x).isEqualTo(
+                "Matematik için yanlış analizi oturumu planla: soru çözümünde doğru oranı %70 → %40 (30 soru)."));
         assertThat(s).anySatisfy(x -> assertThat(x).contains("Matematik - Problemler"));
     }
 
