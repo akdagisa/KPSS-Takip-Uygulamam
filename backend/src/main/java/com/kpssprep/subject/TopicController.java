@@ -1,0 +1,50 @@
+package com.kpssprep.subject;
+
+import com.kpssprep.subject.SubjectDtos.TopicRequest;
+import com.kpssprep.subject.SubjectDtos.TopicResponse;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/topics")
+public class TopicController {
+
+    private final TopicService topics;
+
+    public TopicController(TopicService topics) {
+        this.topics = topics;
+    }
+
+    @GetMapping
+    public List<TopicResponse> list(@RequestParam(required = false) Long subjectId,
+                                    @RequestParam(required = false) TopicStatus status) {
+        return topics.list(subjectId, status);
+    }
+
+    @GetMapping("/{id}")
+    public TopicResponse get(@PathVariable Long id) {
+        return topics.get(id);
+    }
+
+    @PutMapping("/{id}")
+    public TopicResponse update(@PathVariable Long id, @Valid @RequestBody TopicRequest request) {
+        return topics.update(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        topics.delete(id);
+    }
+}
