@@ -1,7 +1,12 @@
+"""Sahte Ollama: GERÇEK MODEL DEĞİLDİR. Model indirmeden arayüzü ve entegrasyonu denemek içindir.
+Çalıştır: python tools/fake_ollama.py  (11434 portunu kullanır; gerçek Ollama açıksa önce onu kapat)
+Cevaplar "[SAHTE MODEL]" ile başlar.
+"""
 # Ollama'nın /api/tags ve /api/chat biçimini taklit eden TEST sunucusu. Gerçek model değildir.
 import json, re, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
-LOG = open('/tmp/fake_ollama.log', 'a')
+import os, tempfile
+LOG = open(os.path.join(tempfile.gettempdir(), 'fake_ollama.log'), 'a', encoding='utf-8')  # gelen istekler (inceleme için)
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def send(self, obj, code=200):
