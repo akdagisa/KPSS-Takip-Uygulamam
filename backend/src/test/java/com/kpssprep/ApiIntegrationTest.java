@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Docker yoksa bu sınıf atlanır (disabledWithoutDocker), unit testler yine çalışır.
  * Zaman sabit: 2026-12-18 12:00 UTC (Cuma, İstanbul 15:00).
  */
-@SpringBootTest
+@SpringBootTest(properties = "app.backup.enabled=false")
 @AutoConfigureMockMvc
 @Testcontainers(disabledWithoutDocker = true)
 class ApiIntegrationTest {

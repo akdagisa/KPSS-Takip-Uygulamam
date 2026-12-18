@@ -2,6 +2,7 @@ package com.kpssprep.common;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 import java.time.Clock;
 
@@ -10,6 +11,7 @@ import java.time.Clock;
  * Böylece testlerde zamanı sabitleyebiliriz (ör. "bu hafta" hesabı her gün aynı sonucu verir).
  */
 @Configuration
+@EnableScheduling // otomatik günlük yedek (backup.AutoBackupScheduler)
 public class TimeConfig {
 
     @Bean
