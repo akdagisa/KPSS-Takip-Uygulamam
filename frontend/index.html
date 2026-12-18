@@ -8,9 +8,10 @@
     <script>
       // Tema, ilk boyamadan önce uygulanır (beyaz ekran yanıp sönmesin).
       try {
-        const t = localStorage.getItem('theme');
-        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
-      } catch {}
+        // Varsayılan: "soft" (Yumuşak). Kayıtlı seçim varsa o kullanılır.
+        const t = localStorage.getItem('theme') || 'soft';
+        if (t === 'dark' || t === 'soft') document.documentElement.classList.add(t);
+      } catch { document.documentElement.classList.add('soft'); }
     </script>
   </head>
   <body>

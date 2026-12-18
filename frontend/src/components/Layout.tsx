@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { BarChart3, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, Menu, Moon, Settings, Sun, Timer } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarDays, ClipboardList, LayoutDashboard, Lightbulb, Menu, Moon, Palette, Settings, Sun, Timer } from 'lucide-react'
 import { useState } from 'react'
-import { useTheme } from '../lib/hooks'
+import { THEME_LABEL, useTheme } from '../lib/hooks'
 import { cx } from './ui'
 
 const NAV = [
@@ -10,11 +10,13 @@ const NAV = [
   { to: '/planner', label: 'Çalışma Planı', icon: CalendarDays },
   { to: '/sessions', label: 'Çalışma Oturumları', icon: Timer },
   { to: '/exams', label: 'Denemeler', icon: ClipboardList },
+  { to: '/analysis', label: 'Analiz', icon: Lightbulb },
   { to: '/settings', label: 'Ayarlar', icon: Settings },
 ]
 
 export default function Layout() {
-  const { dark, toggle } = useTheme()
+  const { mode, cycle } = useTheme()
+  const ThemeIcon = mode === 'dark' ? Moon : mode === 'soft' ? Palette : Sun
   const [open, setOpen] = useState(false)
 
   const nav = (
@@ -49,16 +51,16 @@ export default function Layout() {
       <aside className="hidden w-64 shrink-0 flex-col gap-6 border-r border-slate-200 bg-white p-4 lg:flex dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-0 lg:h-screen">
         {brand}
         {nav}
-        <button onClick={toggle} className="mt-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
-          {dark ? <Sun size={16} /> : <Moon size={16} />} {dark ? 'Açık tema' : 'Koyu tema'}
+        <button onClick={cycle} title="Temayı değiştir (Yumuşak → Açık → Koyu)" className="mt-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
+          <ThemeIcon size={16} /> Tema: {THEME_LABEL[mode]}
         </button>
       </aside>
 
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
         {brand}
         <div className="flex gap-1">
-          <button onClick={toggle} className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Temayı değiştir">
-            {dark ? <Sun size={18} /> : <Moon size={18} />}
+          <button onClick={cycle} className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={`Tema: ${THEME_LABEL[mode]}`}>
+            <ThemeIcon size={18} />
           </button>
           <button onClick={() => setOpen((o) => !o)} className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Menü">
             <Menu size={18} />

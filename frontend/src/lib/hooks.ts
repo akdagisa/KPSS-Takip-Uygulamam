@@ -28,11 +28,33 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   return { data, error, loading, reload, setData }
 }
 
+export type ThemeMode = 'light' | 'soft' | 'dark'
+export const THEME_LABEL: Record<ThemeMode, string> = { light: 'Açık', soft: 'Yumuşak', dark: 'Koyu' }
+const THEME_EVENT = 'kpss-theme'
+
+function readTheme(): ThemeMode {
+  const c = document.documentElement.classList
+  return c.contains('dark') ? 'dark' : c.contains('soft') ? 'soft' : 'light'
+}
+
+/** Üç modlu tema. Varsayılan "Yumuşak". Seçim tarayıcıda saklanır; tüm bileşenler senkron kalır. */
 export function useTheme() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  const [mode, setModeState] = useState<ThemeMode>(readTheme)
+
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark)
-    try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch { /* gizli mod */ }
-  }, [dark])
-  return { dark, toggle: () => setDark((d) => !d) }
+    const sync = () => setModeState(readTheme())
+    window.addEventListener(THEME_EVENT, sync)
+    return () => window.removeEventListener(THEME_EVENT, sync)
+  }, [])
+
+  const setMode = useCallback((m: ThemeMode) => {
+    const c = document.documentElement.classList
+    c.remove('dark', 'soft')
+    if (m !== 'light') c.add(m)
+    try { localStorage.setItem('theme', m) } catch { /* gizli mod */ }
+    window.dispatchEvent(new Event(THEME_EVENT))
+  }, [])
+
+  const cycle = () => setMode(mode === 'soft' ? 'light' : mode === 'light' ? 'dark' : 'soft')
+  return { mode, setMode, cycle }
 }

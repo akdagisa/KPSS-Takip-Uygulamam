@@ -16,6 +16,24 @@
   --chart-surface: #ffffff;
   color-scheme: light;
 }
+.soft {
+  /* Yumuşak tema: Tailwind 4 renkleri CSS değişkeni olduğundan, sadece yüzey ve kenar tonlarını
+     geçersiz kılıyoruz. Parlak beyaz yerine gri-mavi yüzeyler; metin kontrastı korunur. */
+  --color-white: #e9edf2;      /* kart yüzeyi */
+  --color-slate-50: #d9dfe6;   /* sayfa arka planı */
+  --color-slate-100: #d1d8e1;  /* hover, ilerleme çubuğu zemini */
+  --color-slate-200: #c3ccd7;  /* kenarlıklar */
+  --color-slate-300: #aeb9c6;  /* input kenarı */
+  --color-slate-400: #6f7c8e;  /* ikon/yardımcı metin: >= 3:1 */
+  --color-slate-500: #556274;  /* ikincil metin: kartta 5.3:1 */
+  --color-blue-600: #1f5bc4;   /* link ve birincil buton: kartta >= 4.5:1 */
+  --chart-1: #2370cd;
+  --chart-2: #c95812;
+  --chart-goal: #6b7686;
+  --chart-grid: #c9d1db;
+  --chart-axis: #556274;
+  --chart-surface: #e9edf2;
+}
 .dark {
   --chart-1: #338ced;
   --chart-2: #e76624;

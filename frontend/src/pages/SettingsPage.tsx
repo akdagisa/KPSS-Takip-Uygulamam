@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '../api/client'
 import type { ExamType } from '../api/types'
-import { useAsync, useTheme } from '../lib/hooks'
-import { Button, Card, ErrorBanner, Field, Loading, Modal, numOrNull, PageHeader } from '../components/ui'
+import { THEME_LABEL, useAsync, useTheme, type ThemeMode } from '../lib/hooks'
+import { Button, Card, cx, ErrorBanner, Field, Loading, Modal, numOrNull, PageHeader } from '../components/ui'
 
 export default function SettingsPage() {
   const settings = useAsync(api.settings)
   const types = useAsync(api.examTypes)
-  const { dark, toggle } = useTheme()
+  const { mode, setMode } = useTheme()
   const [form, setForm] = useState({ year: '', hours: '', timezone: '' })
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -93,10 +93,19 @@ export default function SettingsPage() {
             <p className="mt-3 text-xs text-slate-500">Kuralı değiştirmek geçmiş denemelerin netini değiştirmez: her deneme kaydedildiği andaki kuralı saklar.</p>
           </Card>
           <Card title="Görünüm">
-            <div className="flex items-center justify-between text-sm">
-              <span>Koyu tema</span>
-              <Button variant="secondary" size="sm" onClick={toggle}>{dark ? 'Açık temaya geç' : 'Koyu temaya geç'}</Button>
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span>Tema</span>
+              <div className="inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700" role="radiogroup" aria-label="Tema">
+                {(['soft', 'light', 'dark'] as ThemeMode[]).map((m) => (
+                  <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
+                    className={cx('rounded-md px-3 py-1 text-xs font-medium transition',
+                      mode === m ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')}>
+                    {THEME_LABEL[m]}
+                  </button>
+                ))}
+              </div>
             </div>
+            <p className="mt-2 text-xs text-slate-500">Yumuşak: göz yormayan gri-mavi tonlar (varsayılan).</p>
           </Card>
         </div>
       </div>
