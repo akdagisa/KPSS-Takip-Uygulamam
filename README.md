@@ -8,6 +8,10 @@ KPSS hazırlık sürecini **veriye dayalı** yöneten kişisel bir web uygulamas
 ![Aylık rapor](docs/screenshots/monthly-report-soft.png)
 <sub>Ekran görüntüleri örnek (sahte) verilerle alınmıştır.</sub>
 
+## Öğrenme rehberi
+
+Projede kullanılan kavramlar (katmanlı mimari, Flyway, transaction, idempotency, test piramidi, güvenlik, yapay zekâ entegrasyonu) ve gerçekten yaşanan hatalardan çıkan dersler, projedeki dosyalar üzerinden: **[docs/ogrenme/README.md](docs/ogrenme/README.md)**
+
 ## Demo
 
 Backend kurmadan denemek için: `cd frontend && npm run build:demo` → `frontend/dist-demo/index.html` tek dosyasını tarayıcıda aç.
@@ -34,11 +38,11 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Phase 4a — Eksik konu analizi, aralıklı tekrar sistemi (Flyway V2), Yumuşak tema | ✅ Tamamlandı ve test edildi |
 | Phase 4b — Takvim, resmî tarih doğrulaması, kilometre taşları (Flyway V3), haftalık/aylık raporlar | ✅ Tamamlandı ve test edildi |
 | Phase 4c — Tam yedek / geri yükleme, CSV dışa aktarma, otomatik günlük yedek | ✅ Tamamlandı ve test edildi |
-| Yapay zekâ — Hızlı kayıt + Koçum (yerel Ollama) | ✅ Entegrasyon test edildi (sahte Ollama ile) · ⚠️ gerçek modelle deneme bekliyor: [docs/03-ai-setup.md](docs/03-ai-setup.md) |
+| Yapay zekâ — Hızlı kayıt + Koçum (yerel Ollama) | ✅ Entegrasyon test edildi (sahte Ollama ile) · ⚠️ gerçek modelle (qwen2.5:7b) deneme sürüyor: [docs/03-ai-setup.md](docs/03-ai-setup.md) |
 | Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
 
 **Neler doğrulandı?** (18 Aralık 2026)
-- `mvn test`: 82 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
+- `mvnw test`: **87 test, 0 atlanan** (Testcontainers integration testleri dahil, Windows + Docker Desktop üzerinde) (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
 - Uygulama gerçek PostgreSQL 16'ya karşı çalıştırıldı: Flyway migration + Hibernate şema doğrulaması başarılı; **79 uçtan uca API kontrolü** geçti; V1 → V2 → V3 migration'ları verisi olan veritabanında veri kaybı olmadan uygulandı (çift kayıt engelleme, çakışma, kronometre, net snapshot'ı, görev taşıma, silme kısıtları, doğrulama mesajları).
 - Frontend: `tsc` + `vite build` temiz; tüm sayfalar açık/koyu temada görsel olarak kontrol edildi.
 
