@@ -77,6 +77,9 @@ export const api = {
   completeMilestone: (id: number, completed: boolean) => patch<Milestone>(`/milestones/${id}/complete`, { completed }),
   deleteMilestone: (id: number) => del(`/milestones/${id}`),
 
+  exportBackup: () => get<Record<string, unknown>>('/export/backup'),
+  restoreBackup: (file: unknown) => post<{ restored: Record<string, number> }>('/import/backup?confirm=REPLACE_ALL', file),
+
   weeklyReport: (date?: string) => get<PeriodReport>(`/reports/weekly${date ? `?date=${date}` : ''}`),
   monthlyReport: (month?: string) => get<PeriodReport>(`/reports/monthly${month ? `?month=${month}` : ''}`),
 

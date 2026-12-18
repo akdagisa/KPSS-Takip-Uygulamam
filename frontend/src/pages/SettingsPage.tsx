@@ -3,6 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '../api/client'
 import type { ExamType } from '../api/types'
 import { THEME_LABEL, useAsync, useTheme, type ThemeMode } from '../lib/hooks'
+import { BackupCard } from '../components/BackupCard'
 import { Button, Card, cx, ErrorBanner, Field, Loading, Modal, numOrNull, PageHeader } from '../components/ui'
 
 export default function SettingsPage() {
@@ -107,6 +108,7 @@ export default function SettingsPage() {
             </div>
             <p className="mt-2 text-xs text-slate-500">Yumuşak: göz yormayan gri-mavi tonlar (varsayılan).</p>
           </Card>
+          <BackupCard />
         </div>
       </div>
 
