@@ -2,6 +2,8 @@ package com.kpssprep.common;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -18,8 +20,13 @@ import java.util.Map;
 /**
  * Tüm hataları RFC 7807 ProblemDetail formatında döndürür.
  * Controller'lar try/catch yazmaz; hata -> HTTP durum eşlemesi tek yerde yapılır.
+ *
+ * HIGHEST_PRECEDENCE: spring.mvc.problemdetails.enabled=true, Spring Boot'un kendi ProblemDetailsExceptionHandler'ını
+ * da kaydeder. Sıra belirtilmezse doğrulama hatalarını o yakalar ve alan bazlı "errors" kaybolur.
+ * Bizim handler'ımız önce denenir; yakalamadığımız framework hataları yine Spring Boot'unkine düşer.
  */
 @RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);

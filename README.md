@@ -22,16 +22,14 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 |---|---|
 | Phase 1 — Gereksinim analizi | ✅ [docs/01-requirement-analysis.md](docs/01-requirement-analysis.md) |
 | Phase 2 — Sistem tasarımı | ✅ [docs/02-system-design.md](docs/02-system-design.md) |
-| Phase 3 — MVP (dashboard, ders/konu, plan, oturum, haftalık analiz, deneme) | ✅ Kod tamam · ⚠️ backend testleri henüz yerelde çalıştırılmadı (aşağıya bak) |
+| Phase 3 — MVP (dashboard, ders/konu, plan, oturum, haftalık analiz, deneme) | ✅ Tamamlandı ve test edildi |
 | Phase 4 — Eksik konu analizi, tekrar sistemi, takvim, raporlar, dışa aktarma | ⏳ |
 | Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
 
-**Neler doğrulandı?**
-- `V1__init.sql` gerçek PostgreSQL 16 üzerinde çalıştırıldı; çift sayım kısıtları (idempotency, zaman çakışması, tek kronometre, cevap toplamı, mola) tek tek denendi.
-- Frontend: `tsc` tip kontrolü ve `vite build` temiz; tüm sayfalar örnek API verisiyle açık/koyu temada görsel olarak kontrol edildi.
-- Backend Java kaynakları JDK parser'ı ile sözdizimi açısından ve projenin kendi sınıfları arası referanslar açısından kontrol edildi.
-
-**Henüz doğrulanmayan:** Backend geliştirme ortamında Maven Central'a erişim olmadığı için `mvn test` çalıştırılamadı. İlk iş olarak kendi bilgisayarında aşağıdaki test komutlarını çalıştır.
+**Neler doğrulandı?** (18 Aralık 2026)
+- `mvn test`: 30 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
+- Uygulama gerçek PostgreSQL 16'ya karşı çalıştırıldı: Flyway migration + Hibernate şema doğrulaması başarılı; **44 uçtan uca API kontrolü** geçti (çift kayıt engelleme, çakışma, kronometre, net snapshot'ı, görev taşıma, silme kısıtları, doğrulama mesajları).
+- Frontend: `tsc` + `vite build` temiz; tüm sayfalar açık/koyu temada görsel olarak kontrol edildi.
 
 ## Kurulum
 
