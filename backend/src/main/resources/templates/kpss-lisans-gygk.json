@@ -1,0 +1,388 @@
+{
+  "id": "kpss-lisans-gygk",
+  "title": "KPSS Lisans (P3) — Genel Yetenek / Genel Kültür",
+  "note": "ÖSYM resmî bir konu listesi yayımlamaz; kılavuzda yalnızca test alanları ve yaklaşık ağırlıklar vardır. Bu liste, geçmiş sınavların soru dağılımına göre hazırlanmış yaygın konu başlıklarıdır. Soru sayıları yaklaşıktır ve yıldan yıla değişebilir; güncel kılavuzu kontrol et.",
+  "checkedOn": "2026-12-19",
+  "sources": [
+    "https://www.basarisiralamalari.com/?p=28797",
+    "https://kpss.digital/konular/",
+    "https://www.unirehberi.com/kpss-lisans-konulari-ve-soru-dagilimi/"
+  ],
+  "subjects": [
+    {
+      "name": "Türkçe",
+      "color": "#e11d48",
+      "aliases": [
+        "türkçe"
+      ],
+      "questions": "~30",
+      "topics": [
+        {
+          "name": "Sözcükte Anlam",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Cümlede Anlam",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Paragrafta Anlam",
+          "priority": "HIGH"
+        },
+        {
+          "name": "Sözcük Türleri",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Sözcükte Yapı",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Cümlenin Ögeleri ve Cümle Türleri",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Ses Bilgisi",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Yazım Kuralları",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Noktalama İşaretleri",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Anlatım Bozuklukları",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Sözel Mantık",
+          "priority": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "name": "Matematik",
+      "color": "#2563eb",
+      "aliases": [
+        "matematik"
+      ],
+      "questions": "~26",
+      "topics": [
+        {
+          "name": "Temel Kavramlar",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Sayılar ve Sayı Basamakları",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Bölme ve Bölünebilme",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "EBOB ve EKOK",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Rasyonel Sayılar",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Üslü ve Köklü Sayılar",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Mutlak Değer ve Eşitsizlikler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Denklemler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Oran ve Orantı",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Problemler",
+          "priority": "HIGH"
+        },
+        {
+          "name": "Kümeler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "İşlem",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Olasılık",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Tablo ve Grafik Yorumlama",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Sayısal Mantık",
+          "priority": "HIGH"
+        }
+      ]
+    },
+    {
+      "name": "Geometri",
+      "color": "#7c3aed",
+      "aliases": [
+        "geometri"
+      ],
+      "questions": "~4",
+      "topics": [
+        {
+          "name": "Geometrik Kavramlar ve Açılar",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Üçgenler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Dörtgenler ve Çokgenler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Çember ve Daire",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Analitik Geometri",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Katı Cisimler",
+          "priority": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "name": "Tarih",
+      "color": "#b45309",
+      "aliases": [
+        "tarih",
+        "inkılap"
+      ],
+      "questions": "~27",
+      "topics": [
+        {
+          "name": "İslamiyet Öncesi Türk Tarihi",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türk-İslam Tarihi",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye Tarihi",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Osmanlı Devleti Siyasi Tarihi",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Osmanlı Kültür ve Uygarlığı",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "XX. Yüzyılda Osmanlı Devleti",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Kurtuluş Savaşı Hazırlık Dönemi",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "I. TBMM ve Kurtuluş Savaşı",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Atatürk İnkılapları",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Atatürk İlkeleri",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Atatürk Dönemi İç Politika",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Atatürk Dönemi Dış Politika",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Çağdaş Türk ve Dünya Tarihi",
+          "priority": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "name": "Coğrafya",
+      "color": "#059669",
+      "aliases": [
+        "coğrafya",
+        "cografya"
+      ],
+      "questions": "~18",
+      "topics": [
+        {
+          "name": "Türkiye'nin Coğrafi Konumu",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'nin Yer Şekilleri",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'nin İklimi ve Bitki Örtüsü",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'nin Toprak ve Su Varlığı",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'de Doğal Afetler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'nin Nüfus Özellikleri",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'de Yerleşme",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'de Tarım ve Hayvancılık",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'de Madenler ve Enerji Kaynakları",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'de Sanayi",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'de Ulaşım, Ticaret ve Turizm",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'nin Coğrafi Bölgeleri",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Bölgesel Kalkınma Projeleri",
+          "priority": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "name": "Vatandaşlık",
+      "color": "#0891b2",
+      "aliases": [
+        "vatandaşlık",
+        "vatandaslik",
+        "anayasa"
+      ],
+      "questions": "~9",
+      "topics": [
+        {
+          "name": "Hukukun Temel Kavramları",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Devlet ve Anayasa Hukukuna Giriş",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türk Anayasa Tarihi",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "1982 Anayasası'nın Temel İlkeleri",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Temel Hak ve Hürriyetler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Yasama",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Yürütme",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Yargı",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "İdare Hukuku",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'nin İdari Teşkilatı",
+          "priority": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "name": "Güncel Bilgiler",
+      "color": "#64748b",
+      "aliases": [
+        "güncel",
+        "guncel"
+      ],
+      "questions": "~6",
+      "topics": [
+        {
+          "name": "Türkiye'de ve Dünyada Önemli Gelişmeler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Bilim ve Teknoloji Alanındaki Gelişmeler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Kültür, Sanat ve Edebiyat",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Önemli Uluslararası Kuruluşlar ve Etkinlikler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Spor Alanındaki Önemli Organizasyonlar",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Önemli Yıl Dönümleri ve Kültürel Gelişmeler",
+          "priority": "MEDIUM"
+        },
+        {
+          "name": "Türkiye'nin Uluslararası Alandaki Güncel Faaliyetleri",
+          "priority": "MEDIUM"
+        }
+      ]
+    }
+  ]
+}
