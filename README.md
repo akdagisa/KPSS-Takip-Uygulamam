@@ -28,11 +28,11 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Phase 3 — MVP (dashboard, ders/konu, plan, oturum, haftalık analiz, deneme) | ✅ Tamamlandı ve test edildi |
 | Phase 4a — Eksik konu analizi, aralıklı tekrar sistemi (Flyway V2), Yumuşak tema | ✅ Tamamlandı ve test edildi |
 | Phase 4b — Takvim, resmî tarih doğrulaması, kilometre taşları (Flyway V3), haftalık/aylık raporlar | ✅ Tamamlandı ve test edildi |
-| Phase 4c — Veri dışa aktarma ve yedekleme | ⏳ |
+| Phase 4c — Tam yedek / geri yükleme, CSV dışa aktarma, otomatik günlük yedek | ✅ Tamamlandı ve test edildi |
 | Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
 
 **Neler doğrulandı?** (18 Aralık 2026)
-- `mvn test`: 54 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
+- `mvn test`: 62 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
 - Uygulama gerçek PostgreSQL 16'ya karşı çalıştırıldı: Flyway migration + Hibernate şema doğrulaması başarılı; **79 uçtan uca API kontrolü** geçti; V1 → V2 → V3 migration'ları verisi olan veritabanında veri kaybı olmadan uygulandı (çift kayıt engelleme, çakışma, kronometre, net snapshot'ı, görev taşıma, silme kısıtları, doğrulama mesajları).
 - Frontend: `tsc` + `vite build` temiz; tüm sayfalar açık/koyu temada görsel olarak kontrol edildi.
 
@@ -100,6 +100,8 @@ Tüm endpoint listesi: [docs/02-system-design.md#3-api-endpoint-listesi-mvp](doc
 - **Şeffaf analiz:** her eksik konu önerisi hangi veriye dayandığını ve puan katkısını gösterir; 20 sorudan az veriyle doğru oranı yorumu yapılmaz.
 - **Resmî tarihler doğrulanmadan resmî gösterilmez:** "Doğrulandı" için kaynak bağlantısı şart (servis + DB CHECK); kaynak bağlantısı sadece http(s) (XSS önlemi).
 - **Raporlar otomatik:** kayıtlardan anlık hesaplanır; gelişen/gerileyen alan yorumu yalnızca yeterli veriyle yapılır.
+- **Yedekleme:** Ayarlar > Veri ve yedekleme. Tam yedek (JSON) indirilir; geri yükleme önce dosyayı doğrular, mevcut veriyi otomatik yedekler ve tek transaction'da çalışır (hata olursa hiçbir şey değişmez). Gidiş-dönüş testi (dışa aktar → boş veritabanına yükle → tekrar dışa aktar) birebir aynı sonuç verir. Uygulama açıkken her gün 22:00'de `backend/backups/` klasörüne otomatik yedek alınır (son 14 gün, `BACKUP_DIR` ile değiştirilebilir).
+- **CSV:** Türkçe Excel uyumlu (`;`, UTF-8, ondalık virgül); `=`, `+`, `-`, `@` ile başlayan metinler formül olarak çalışmasın diye etkisizleştirilir (CSV injection koruması).
 - **Aralıklı tekrar:** 1 gün → 1 hafta → 1 ay → 3 ay; "Zor" döngüyü sıfırlar. Her tekrar `topic_review` tablosunda saklanır.
 - **Çok kullanıcıya hazır:** tüm kök tablolar `user_id` taşır; kimlik doğrulama eklendiğinde yalnızca `CurrentUserProvider` değişir.
 
@@ -108,5 +110,5 @@ Tüm endpoint listesi: [docs/02-system-design.md#3-api-endpoint-listesi-mvp](doc
 - Spring Boot 3.5 hattının açık kaynak desteği 2026 ortasında bitti; Phase 5'te **Spring Boot 4.x**'e geçiş planlanıyor.
 - Haftalık hedefin geçmişi tutulmuyor; geçmiş haftalar mevcut hedefle karşılaştırılıyor.
 - Gece yarısını geçen oturum, başladığı güne yazılıyor.
-- Phase 4c: CSV/JSON dışa aktarma ve yedekten geri yükleme.
+- Sonraki aşama: yerel, açık kaynak bir LLM (Ollama) ile yapay zekâ destekli özellikler.
 - Konu tamamlanma tarihi V3 ile tutulmaya başlandı; daha önce tamamlanan konular raporlarda "tarihi bilinmiyor" olarak not edilir.
