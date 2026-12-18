@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Play, Plus, Square, Trash2, X } from 'lucide-react'
 import { api } from '../api/client'
-import type { Session, StudyType } from '../api/types'
+import type { Session, SessionDraft, StudyType } from '../api/types'
+import { QuickLog } from '../components/QuickLog'
 import { useAsync } from '../lib/hooks'
 import {
   addDays, formatDate, formatMinutes, formatTime, localDateTimeToISO, newRequestId, STUDY_TYPE_LABEL, toISODate,
@@ -23,6 +24,8 @@ export default function SessionsPage() {
   const subjects = useAsync(api.subjects)
   const topics = useAsync(() => api.topics())
   const [manualOpen, setManualOpen] = useState(false)
+  const [draft, setDraft] = useState<SessionDraft | null>(null)
+  const aiStatus = useAsync(api.aiStatus)
   const [error, setError] = useState<string | null>(null)
 
   const reloadAll = async () => { await Promise.all([sessions.reload(), active.reload()]) }
@@ -52,6 +55,8 @@ export default function SessionsPage() {
       <PageHeader title="Çalışma Oturumları" subtitle={`Son ${RANGE_DAYS} gün · Dashboard'daki tüm süreler bu kayıtlardan hesaplanır.`}
         actions={<Button variant="secondary" onClick={() => setManualOpen(true)}><Plus size={16} /> Manuel kayıt</Button>} />
       <ErrorBanner message={error ?? sessions.error} />
+
+      <div className="mb-4"><QuickLog status={aiStatus.data} onDraft={(d) => { setDraft(d); setManualOpen(true) }} /></div>
 
       <TimerCard active={active.data ?? null} subjects={subjects.data ?? []} topics={topics.data ?? []} onChanged={reloadAll} />
 
@@ -85,8 +90,8 @@ export default function SessionsPage() {
         ))}
       </div>
 
-      <ManualModal open={manualOpen} subjects={subjects.data ?? []} topics={topics.data ?? []}
-        onClose={() => setManualOpen(false)} onSaved={async () => { setManualOpen(false); await reloadAll() }} />
+      <ManualModal open={manualOpen} draft={draft} subjects={subjects.data ?? []} topics={topics.data ?? []}
+        onClose={() => { setManualOpen(false); setDraft(null) }} onSaved={async () => { setManualOpen(false); setDraft(null); await reloadAll() }} />
     </>
   )
 }
@@ -207,8 +212,8 @@ function StopModal({ open, session, onClose, onSaved }: { open: boolean; session
   )
 }
 
-function ManualModal({ open, subjects, topics, onClose, onSaved }: {
-  open: boolean; subjects: Parameters<typeof SubjectTopicSelect>[0]['subjects']
+function ManualModal({ open, draft, subjects, topics, onClose, onSaved }: {
+  open: boolean; draft?: SessionDraft | null; subjects: Parameters<typeof SubjectTopicSelect>[0]['subjects']
   topics: Parameters<typeof SubjectTopicSelect>[0]['topics']; onClose: () => void; onSaved: () => void
 }) {
   const [f, setF] = useState({ subjectId: null as number | null, topicId: null as number | null, date: '', start: '', end: '', studyType: 'PRACTICE' as StudyType })
@@ -221,11 +226,20 @@ function ManualModal({ open, subjects, topics, onClose, onSaved }: {
 
   useEffect(() => {
     if (!open) return
-    setF({ subjectId: null, topicId: null, date: toISODate(new Date()), start: '', end: '', studyType: 'PRACTICE' })
-    setO(emptyOutcome)
+    if (draft) {
+      // Yapay zekâ taslağı: alanlar dolu gelir, kullanıcı kontrol eder.
+      const s = (v: number | null) => (v == null ? '' : String(v))
+      setF({ subjectId: draft.subjectId, topicId: draft.topicId, date: draft.date, start: draft.startTime?.slice(0, 5) ?? '',
+        end: draft.endTime?.slice(0, 5) ?? '', studyType: draft.studyType })
+      setO({ breakMinutes: String(draft.breakMinutes), questionsSolved: s(draft.questionsSolved), correctCount: s(draft.correctCount),
+        wrongCount: s(draft.wrongCount), blankCount: s(draft.blankCount), selfRating: s(draft.selfRating), notes: draft.notes ?? '' })
+    } else {
+      setF({ subjectId: null, topicId: null, date: toISODate(new Date()), start: '', end: '', studyType: 'PRACTICE' })
+      setO(emptyOutcome)
+    }
     setRequestId(newRequestId())
     setError(null)
-  }, [open])
+  }, [open, draft])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -244,9 +258,15 @@ function ManualModal({ open, subjects, topics, onClose, onSaved }: {
   }
 
   return (
-    <Modal open={open} title="Manuel çalışma kaydı" onClose={onClose}>
+    <Modal open={open} title={draft ? 'Taslağı kontrol et ve kaydet' : 'Manuel çalışma kaydı'} onClose={onClose}>
       <form onSubmit={submit} className="grid grid-cols-2 gap-4">
         <div className="col-span-2"><ErrorBanner message={error} /></div>
+        {draft && (
+          <div className="col-span-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-100">
+            <b>Yapay zekâ taslağı:</b> alanları kontrol et, gerekirse düzelt ve kaydet.
+            {draft.warnings.length > 0 && <ul className="mt-1 list-disc pl-4">{draft.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
+          </div>
+        )}
         <SubjectTopicSelect subjects={subjects} topics={topics} subjectId={f.subjectId} topicId={f.topicId}
           onChange={(subjectId, topicId) => setF({ ...f, subjectId, topicId })} />
         <Field label="Tarih"><input type="date" value={f.date} max={toISODate(new Date())} onChange={(e) => setF({ ...f, date: e.target.value })} required /></Field>

@@ -2,6 +2,7 @@ import type {
   Dashboard, ExamType, MockExam, MockExamInput, Session, SessionOutcome, Settings,
   StudyType, Subject, Task, TaskInput, TaskStatus, Topic, TopicInput, TopicReview, WeakTopicReport,
   CalendarEvent, CalendarEventInput, Milestone, PeriodReport, UpcomingItem,
+  AiStatus, ChatTurn, CoachReply, SessionDraft,
 } from './types'
 
 /** Backend'in döndürdüğü RFC 7807 ProblemDetail'i taşıyan hata. */
@@ -76,6 +77,10 @@ export const api = {
   updateMilestone: (id: number, m: { title: string; targetDate: string; description: string | null }) => put<Milestone>(`/milestones/${id}`, m),
   completeMilestone: (id: number, completed: boolean) => patch<Milestone>(`/milestones/${id}/complete`, { completed }),
   deleteMilestone: (id: number) => del(`/milestones/${id}`),
+
+  aiStatus: () => get<AiStatus>('/ai/status'),
+  quickLog: (text: string) => post<SessionDraft>('/ai/quick-log', { text }),
+  coach: (messages: ChatTurn[]) => post<CoachReply>('/ai/coach', { messages }),
 
   exportBackup: () => get<Record<string, unknown>>('/export/backup'),
   restoreBackup: (file: unknown) => post<{ restored: Record<string, number> }>('/import/backup?confirm=REPLACE_ALL', file),

@@ -12,6 +12,7 @@ import SettingsPage from './pages/SettingsPage'
 import AnalysisPage from './pages/AnalysisPage'
 import CalendarPage from './pages/CalendarPage'
 import ReportsPage from './pages/ReportsPage'
+import CoachPage from './pages/CoachPage'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -26,6 +27,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="analysis" element={<AnalysisPage />} />
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="reports" element={<ReportsPage />} />
+          <Route path="coach" element={<CoachPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>

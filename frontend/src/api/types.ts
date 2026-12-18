@@ -276,3 +276,34 @@ export interface PeriodReport {
   suggestions: string[]
   dataNotes: string[]
 }
+
+export interface AiStatus {
+  enabled: boolean
+  reachable: boolean
+  model: string
+  modelAvailable: boolean
+  installedModels: string[]
+  message: string
+}
+
+export interface SessionDraft {
+  subjectId: number | null
+  subjectName: string | null
+  topicId: number | null
+  topicName: string | null
+  date: string
+  startTime: string | null
+  endTime: string | null
+  breakMinutes: number
+  studyType: StudyType
+  questionsSolved: number | null
+  correctCount: number | null
+  wrongCount: number | null
+  blankCount: number | null
+  selfRating: number | null
+  notes: string | null
+  warnings: string[]
+}
+
+export interface ChatTurn { role: 'user' | 'assistant'; content: string }
+export interface CoachReply { reply: string; usedTools: { name: string; label: string }[] }

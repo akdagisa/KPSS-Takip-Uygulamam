@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { BarChart3, BookOpen, CalendarDays, CalendarRange, FileBarChart, ClipboardList, LayoutDashboard, Lightbulb, Menu, Moon, Palette, Settings, Sun, Timer } from 'lucide-react'
+import { BarChart3, Bot, BookOpen, CalendarDays, CalendarRange, FileBarChart, ClipboardList, LayoutDashboard, Lightbulb, Menu, Moon, Palette, Settings, Sun, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { THEME_LABEL, useTheme } from '../lib/hooks'
 import { cx } from './ui'
@@ -11,6 +11,7 @@ const NAV = [
   { to: '/sessions', label: 'Çalışma Oturumları', icon: Timer },
   { to: '/exams', label: 'Denemeler', icon: ClipboardList },
   { to: '/analysis', label: 'Analiz', icon: Lightbulb },
+  { to: '/coach', label: 'Koçum', icon: Bot },
   { to: '/reports', label: 'Raporlar', icon: FileBarChart },
   { to: '/calendar', label: 'Takvim', icon: CalendarRange },
   { to: '/settings', label: 'Ayarlar', icon: Settings },
