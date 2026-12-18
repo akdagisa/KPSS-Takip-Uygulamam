@@ -7,9 +7,11 @@ import com.kpssprep.ai.OllamaDtos.TagsResponse;
 import com.kpssprep.ai.OllamaDtos.Tool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
@@ -34,7 +36,8 @@ public class OllamaClient {
         SimpleClientHttpRequestFactory rf = new SimpleClientHttpRequestFactory();
         rf.setConnectTimeout(Duration.ofSeconds(3));
         rf.setReadTimeout(Duration.ofSeconds(props.timeoutSeconds()));
-        this.http = builder.baseUrl(props.baseUrl()).requestFactory(rf).build();
+        // Buffering: gövde tek parça ve Content-Length ile gönderilir (chunked değil) -> proxy/sunucu uyumluluğu.
+        this.http = builder.baseUrl(props.baseUrl()).requestFactory(new BufferingClientHttpRequestFactory(rf)).build();
     }
 
     public record Status(boolean enabled, boolean reachable, String model, boolean modelAvailable,
@@ -55,6 +58,9 @@ public class OllamaClient {
         } catch (ResourceAccessException e) {
             return new Status(true, false, props.model(), false, List.of(),
                     "Ollama'ya ulaşılamadı (" + props.baseUrl() + "). Ollama uygulamasının açık olduğundan emin ol.");
+        } catch (RestClientException e) {
+            return new Status(true, false, props.model(), false, List.of(),
+                    "Bu adreste Ollama'dan beklenen yanıt alınamadı (" + props.baseUrl() + ").");
         }
     }
 
@@ -80,6 +86,10 @@ public class OllamaClient {
             }
             log.warn("Ollama hata döndü: {} {}", e.getStatusCode(), body);
             throw new AiUnavailableException("Ollama bir hata döndürdü (" + e.getStatusCode().value() + ").");
+        } catch (RestClientException e) {
+            // Bağlantı kuruldu ama yanıt okunamadı/bozuk: ham 500 yerine anlaşılır mesaj.
+            log.warn("Ollama yanıtı okunamadı: {}", e.getMessage());
+            throw new AiUnavailableException("Ollama'dan geçersiz bir yanıt geldi. Ollama'yı yeniden başlatıp tekrar dene.");
         }
     }
 

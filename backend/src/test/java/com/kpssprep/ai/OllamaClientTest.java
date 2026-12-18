@@ -96,6 +96,31 @@ class OllamaClientTest {
     }
 
     @Test
+    void sendsContentLengthNotChunked() {
+        AtomicReference<String> headers = new AtomicReference<>();
+        server.removeContext("/api/chat");
+        server.createContext("/api/chat", ex -> {
+            headers.set(ex.getRequestHeaders().getFirst("Content-Length") + "|" + ex.getRequestHeaders().getFirst("Transfer-encoding"));
+            ex.getRequestBody().readAllBytes();
+            byte[] out = "{\"message\":{\"role\":\"assistant\",\"content\":\"ok\"},\"done\":true}".getBytes(StandardCharsets.UTF_8);
+            ex.getResponseHeaders().add("Content-Type", "application/json");
+            ex.sendResponseHeaders(200, out.length);
+            ex.getResponseBody().write(out);
+            ex.close();
+        });
+        client("qwen2.5:7b").chat(List.of(Message.user("x")), null, null, 0);
+        assertThat(headers.get()).doesNotEndWith("chunked").doesNotStartWith("null");
+    }
+
+    @Test
+    void brokenResponseBecomesFriendly503() {
+        server.removeContext("/api/chat");
+        server.createContext("/api/chat", ex -> ex.close()); // yanıt vermeden bağlantıyı kapat
+        assertThatThrownBy(() -> client("qwen2.5:7b").chat(List.of(Message.user("x")), null, null, 0))
+                .isInstanceOf(AiUnavailableException.class);
+    }
+
+    @Test
     void statusDetectsInstalledModel() {
         assertThat(client("qwen2.5:7b").status().modelAvailable()).isTrue();
         var missing = client("qwen2.5:3b").status();
