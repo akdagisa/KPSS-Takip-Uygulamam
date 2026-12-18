@@ -19,7 +19,7 @@ Uygulamadaki iki yapay zekâ özelliği **tamamen yerel** çalışır: verilerin
 3. Küçük model kullanıyorsan backend'i bu ayarla başlat:
    ```bash
    # PowerShell
-   $env:OLLAMA_MODEL="qwen2.5:3b"; mvn spring-boot:run
+   $env:OLLAMA_MODEL="qwen2.5:3b"; .\mvnw spring-boot:run
    ```
 
 Neden `qwen2.5`? Türkçesi iyi ve **araç çağırmayı (tool calling)** destekliyor; Koçum bu sayede verine erişir.

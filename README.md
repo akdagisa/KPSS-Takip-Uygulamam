@@ -44,7 +44,7 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 
 ## Kurulum
 
-Gerekenler: **Java 21**, **Maven 3.9+**, **Node.js 20.19+** (veya 22+), **Docker Desktop**. Yapay zekâ özellikleri için opsiyonel: **Ollama** + `qwen2.5:7b` ([kurulum](docs/03-ai-setup.md)).
+Gerekenler: **Java 21**, (Maven gerekmez: projede Maven Wrapper var), **Node.js 20.19+** (veya 22+), **Docker Desktop**. Yapay zekâ özellikleri için opsiyonel: **Ollama** + `qwen2.5:7b` ([kurulum](docs/03-ai-setup.md)).
 
 ```bash
 git clone https://github.com/akdagisa/KPSS-Takip-Uygulamam.git
@@ -55,7 +55,7 @@ docker compose up -d
 
 # 2) Backend  (http://localhost:8080) — Flyway şemayı ilk açılışta otomatik kurar
 cd backend
-mvn spring-boot:run
+./mvnw spring-boot:run        # Windows PowerShell: .\mvnw spring-boot:run
 
 # 3) Frontend (http://localhost:5173) — yeni bir terminalde
 cd frontend
@@ -69,7 +69,7 @@ Veritabanı bağlantısı ortam değişkenleriyle değiştirilebilir: `DB_URL`, 
 
 ```bash
 cd backend
-mvn test          # unit testler + (Docker açıksa) Testcontainers integration testleri
+./mvnw test       # (Windows: .\mvnw test) unit testler + (Docker açıksa) Testcontainers integration testleri
 
 cd frontend
 npm run typecheck
