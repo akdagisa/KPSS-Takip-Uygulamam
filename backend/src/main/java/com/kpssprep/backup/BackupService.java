@@ -274,16 +274,17 @@ public class BackupService {
                     .addValue("c", m.completedOn()));
         }
 
+        // Türkçede sayıdan sonra isim tekil kalır ("5 ders"), bu yüzden anahtarlar tekil.
         Map<String, Integer> counts = new LinkedHashMap<>();
-        counts.put("dersler", f.subjects().size());
-        counts.put("konular", f.topics().size());
-        counts.put("tekrarlar", f.topicReviews().size());
-        counts.put("görevler", f.tasks().size());
-        counts.put("oturumlar", f.sessions().size());
-        counts.put("sınav türleri", f.examTypes().size());
-        counts.put("denemeler", f.mockExams().size());
-        counts.put("takvim etkinlikleri", f.calendarEvents().size());
-        counts.put("kilometre taşları", f.milestones().size());
+        counts.put("ders", f.subjects().size());
+        counts.put("konu", f.topics().size());
+        counts.put("tekrar", f.topicReviews().size());
+        counts.put("görev", f.tasks().size());
+        counts.put("oturum", f.sessions().size());
+        counts.put("sınav türü", f.examTypes().size());
+        counts.put("deneme", f.mockExams().size());
+        counts.put("takvim etkinliği", f.calendarEvents().size());
+        counts.put("kilometre taşı", f.milestones().size());
         return new ImportResult(counts);
     }
 
