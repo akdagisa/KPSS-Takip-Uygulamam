@@ -65,8 +65,8 @@ public class BackupService {
         var p = new MapSqlParameterSource("u", currentUser.userId());
 
         Settings settings = jdbc.queryForObject(
-                "select target_exam_year, weekly_goal_minutes, timezone from user_settings where user_id = :u", p,
-                (rs, i) -> new Settings(rs.getInt(1), rs.getInt(2), rs.getString(3)));
+                "select target_exam_year, weekly_goal_minutes, timezone, quote_categories from user_settings where user_id = :u", p,
+                (rs, i) -> new Settings(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4)));
 
         List<Subject> subjects = jdbc.query(
                 "select id, name, color, sort_order from subject where user_id = :u order by id", p,
@@ -132,11 +132,16 @@ public class BackupService {
                 (rs, i) -> new Milestone(rs.getString("title"), date(rs, "target_date"), rs.getString("description"),
                         date(rs, "completed_on")));
 
+        List<BackupFile.Quote> quotes = jdbc.query(
+                "select sort_order, category, text, source, is_builtin, active from quote where user_id = :u order by sort_order, id", p,
+                (rs, i) -> new BackupFile.Quote(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                        rs.getBoolean(5), rs.getBoolean(6)));
+
         String schema = jdbc.getJdbcTemplate().queryForObject(
                 "select max(version) from flyway_schema_history where success", String.class);
 
         return new BackupFile(BackupFile.APP, BackupFile.FORMAT_VERSION, clock.instant(), schema, settings,
-                subjects, topics, reviews, tasks, sessions, examTypes, exams, events, milestones);
+                subjects, topics, reviews, tasks, sessions, examTypes, exams, events, milestones, quotes);
     }
 
     // ================================================================== GERİ YÜKLE
@@ -169,6 +174,10 @@ public class BackupService {
                 where user_id = :u
                 """, new MapSqlParameterSource(p.getValues()).addValue("y", s.targetExamYear())
                 .addValue("g", s.weeklyGoalMinutes()).addValue("tz", s.timezone()));
+        if (s.quoteCategories() != null) {   // sürüm 1 yedeklerinde yok: mevcut ayar kalır
+            jdbc.update("update user_settings set quote_categories = :c where user_id = :u",
+                    new MapSqlParameterSource(p.getValues()).addValue("c", s.quoteCategories()));
+        }
 
         Map<Long, Long> subjectIds = new HashMap<>();
         for (Subject x : f.subjects()) {
@@ -274,6 +283,17 @@ public class BackupService {
                     .addValue("c", m.completedOn()));
         }
 
+        if (f.quotes() != null) {   // sürüm 1 yedeklerinde yok: mevcut sözlere dokunulmaz
+            jdbc.update("delete from quote where user_id = :u", p);
+            for (BackupFile.Quote q : f.quotes()) {
+                jdbc.update("""
+                        insert into quote (user_id, sort_order, category, text, source, is_builtin, active)
+                        values (:u, :o, :c, :t, :s, :b, :a)
+                        """, params(u).addValue("o", q.sortOrder()).addValue("c", q.category()).addValue("t", q.text())
+                        .addValue("s", q.source()).addValue("b", q.builtin()).addValue("a", q.active()));
+            }
+        }
+
         // Türkçede sayıdan sonra isim tekil kalır ("5 ders"), bu yüzden anahtarlar tekil.
         Map<String, Integer> counts = new LinkedHashMap<>();
         counts.put("ders", f.subjects().size());
@@ -285,6 +305,9 @@ public class BackupService {
         counts.put("deneme", f.mockExams().size());
         counts.put("takvim etkinliği", f.calendarEvents().size());
         counts.put("kilometre taşı", f.milestones().size());
+        if (f.quotes() != null) {
+            counts.put("söz", f.quotes().size());
+        }
         return new ImportResult(counts);
     }
 
@@ -293,7 +316,7 @@ public class BackupService {
         if (f == null || !BackupFile.APP.equals(f.app())) {
             throw new BusinessRuleException("Bu dosya bir KPSS Hazırlık yedeği değil.");
         }
-        if (f.formatVersion() != BackupFile.FORMAT_VERSION) {
+        if (f.formatVersion() < BackupFile.OLDEST_SUPPORTED_VERSION || f.formatVersion() > BackupFile.FORMAT_VERSION) {
             throw new BusinessRuleException("Desteklenmeyen yedek sürümü: " + f.formatVersion());
         }
         if (f.settings() == null || Objects.isNull(f.subjects()) || Objects.isNull(f.topics()) || Objects.isNull(f.topicReviews())
@@ -314,6 +337,12 @@ public class BackupService {
         require(f.mockExams().stream().allMatch(e -> types.contains(e.examTypeId())
                 && e.results().stream().allMatch(r -> subjects.contains(r.subjectId()))
                 && e.weakTopicIds().stream().allMatch(topics::contains)), "bir deneme olmayan bir kayda bağlı");
+        if (f.quotes() != null) {
+            Set<String> categories = Set.of("AYET", "SOZ", "ATASOZU");
+            require(f.quotes().stream().allMatch(q -> categories.contains(q.category())
+                    && q.text() != null && !q.text().isBlank() && q.source() != null && !q.source().isBlank()),
+                    "bir sözün türü, metni ya da kaynağı geçersiz");
+        }
     }
 
     private static boolean refOk(Set<Long> ids, Long ref) {

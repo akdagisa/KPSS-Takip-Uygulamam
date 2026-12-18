@@ -12,6 +12,9 @@ import java.util.UUID;
  * geri yüklemede yeni id'lere eşlenir (eski id'ler veritabanına yazılmaz).
  *
  * Biçim değişirse FORMAT_VERSION artırılır ve içe aktarma eski sürümleri dönüştürür/reddeder.
+ *
+ * Sürüm 2 (V4): günün sözleri ({@code quotes}) ve tür ayarı ({@code Settings.quoteCategories}) eklendi.
+ * Sürüm 1 dosyalarında bu alanlar yoktur (null gelir); geri yüklemede mevcut sözlere dokunulmaz.
  */
 public record BackupFile(
         String app,
@@ -27,12 +30,14 @@ public record BackupFile(
         List<ExamType> examTypes,
         List<MockExam> mockExams,
         List<CalendarEvent> calendarEvents,
-        List<Milestone> milestones
+        List<Milestone> milestones,
+        List<Quote> quotes
 ) {
     public static final String APP = "kpss-prep";
-    public static final int FORMAT_VERSION = 1;
+    public static final int FORMAT_VERSION = 2;
+    public static final int OLDEST_SUPPORTED_VERSION = 1;
 
-    public record Settings(int targetExamYear, int weeklyGoalMinutes, String timezone) {}
+    public record Settings(int targetExamYear, int weeklyGoalMinutes, String timezone, String quoteCategories) {}
 
     public record Subject(long id, String name, String color, int sortOrder) {}
 
@@ -61,4 +66,6 @@ public record BackupFile(
                                 String verificationStatus, LocalDate verifiedOn) {}
 
     public record Milestone(String title, LocalDate targetDate, String description, LocalDate completedOn) {}
+
+    public record Quote(int sortOrder, String category, String text, String source, boolean builtin, boolean active) {}
 }

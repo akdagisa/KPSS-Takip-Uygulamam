@@ -119,6 +119,24 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void dailyQuote_seededByMigration_userQuotesValidated_builtinsProtected() throws Exception {
+        mvc.perform(get("/api/quotes/today"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.quote.text").isNotEmpty())
+                .andExpect(jsonPath("$.quote.source").isNotEmpty());
+
+        String text = "Test sözü " + UUID.randomUUID();
+        String body = """
+                {"category":"SOZ","text":"%s","source":"Test"}""".formatted(text);
+        postJson("/api/quotes", body).andExpect(status().isCreated()).andExpect(jsonPath("$.builtin").value(false));
+        postJson("/api/quotes", body).andExpect(status().isConflict());
+        postJson("/api/quotes", """
+                {"category":"SOZ","text":"  ","source":""}""").andExpect(status().isBadRequest());
+
+        mvc.perform(delete("/api/quotes/1")).andExpect(status().isBadRequest());   // hazır söz silinmez
+    }
+
+    @Test
     void timer_onlyOneRunning_andTooShortIsRejected() throws Exception {
         long id = idOf(postJson("/api/sessions/timer/start", """
                 {"clientRequestId":"%s","studyType":"LEARNING"}""".formatted(UUID.randomUUID()))
