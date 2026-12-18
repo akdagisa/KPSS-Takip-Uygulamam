@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
 // Geliştirmede /api istekleri Spring Boot'a (8080) yönlendirilir: CORS ayarına gerek kalmaz.
+// `--mode app`: üretim derlemesi doğrudan backend'in static klasörüne yazılır; Spring Boot
+// arayüzü de kendisi sunar (tek program, tek adres: http://localhost:8080). Bu klasör git'e girmez.
 // `--mode demo`: backend'siz, kayıtlı verilerle çalışan TEK HTML dosyası üretir (dist-demo/index.html).
 // Demo sayfası için başlık ve kısa açıklama (yayınlanan sayfada arama/önizleme metni).
 const demoHtml = {
@@ -15,7 +17,9 @@ const demoHtml = {
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), ...(mode === 'demo' ? [viteSingleFile(), demoHtml] : [])],
   define: mode === 'demo' ? { 'import.meta.env.VITE_DEMO': JSON.stringify('1') } : {},
-  build: mode === 'demo' ? { outDir: 'dist-demo', target: 'es2022' } : { target: 'es2022' },
+  build: mode === 'demo' ? { outDir: 'dist-demo', target: 'es2022' }
+    : mode === 'app' ? { outDir: '../backend/src/main/resources/static', emptyOutDir: true, target: 'es2022' }
+    : { target: 'es2022' },
   server: {
     port: 5173,
     proxy: { '/api': 'http://localhost:8080' },

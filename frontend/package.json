@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "build:demo": "tsc --noEmit && vite build --mode demo"
+    "build:demo": "tsc --noEmit && vite build --mode demo",
+    "build:app": "tsc --noEmit && vite build --mode app"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

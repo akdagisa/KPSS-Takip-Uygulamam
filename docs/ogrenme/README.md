@@ -297,6 +297,24 @@ git log --oneline | Select-Object -First 15
 
 ---
 
+## 13.5 Uygulamayı paketlemek: tek adres, tek tık
+
+**Ne?** Geliştirmede iki sunucu vardı: Vite (5173, arayüz) ve Spring Boot (8080, API). Günlük kullanımda arayüz önceden derlenip (`npm run build:app`) backend'in `static/` klasörüne konuyor; Spring Boot hem API'yi hem sayfaları sunuyor. `KPSS-Baslat.bat` bütün adımları sırayla yapıyor.
+
+**Neden?** Geliştirirken Vite'ın anında yenilemesi çok değerli; ama her gün kullanırken iki terminal, üç komut gereksiz yük. Gerçek projelerde de böyledir: *geliştirme ortamı* ile *çalıştırma (üretim) ortamı* farklı kurulur.
+
+**Projede nerede?**
+- `frontend/vite.config.ts` → `--mode app`: çıktı klasörü `backend/src/main/resources/static`.
+- `backend/.../common/SpaFallbackConfig.java` → **SPA fallback**: React Router adresleri (/coach, /reports) sunucuda dosya olarak yoktur. Sayfa yenilenince sunucu 404 vermesin diye dosya bulunamayan ve `/api` ile başlamayan isteklere `index.html` döner; React adrese bakıp doğru sayfayı çizer. Bilinmeyen `/api/...` adresleri bilerek 404 kalır (testi: `SpaFallbackConfigTest`).
+- `frontend/public/manifest.webmanifest` → **PWA**: tarayıcıya "bu bir uygulama, adı şu, simgesi bu, kendi penceresinde açılsın" der. Bu yüzden Chrome "Uygulama olarak yükle" seçeneği sunar.
+- `scripts/*.ps1` → her adımı yorumlu betikler.
+
+**İki küçük ama öğretici ayrıntı:**
+- *Karakter kodlaması:* Windows PowerShell 5.1, BOM'suz bir `.ps1` dosyasını Türkçe Windows'ta eski kod sayfasıyla okur ve "ş, ı, ğ" bozulur. Bu yüzden betikler **UTF-8 BOM** ile kaydedildi (`.gitattributes` satır sonlarını da sabitliyor).
+- *`$ErrorActionPreference = 'Continue'`:* PowerShell 5.1'de "Stop" ayarıyken harici bir programın (docker, git) hata çıktısını yönlendirmek betiği yanlışlıkla durdurabiliyor. Bunun yerine her komuttan sonra `$LASTEXITCODE` (0 = başarılı) kontrol ediliyor.
+
+**Kendin dene:** `KPSS-Baslat.bat` açıkken tarayıcıda http://localhost:8080/api/olmayan adresine git (404 JSON gelir), sonra http://localhost:8080/coach adresinde F5'e bas (sayfa açılır). Farkın nedenini `SpaFallbackConfig` içinde bul.
+
 ## 14. Hata günlüğü
 
 Bu projede **gerçekten** yaşadığımız hatalar. Her biri genel bir derse işaret ediyor.

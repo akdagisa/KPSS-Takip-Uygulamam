@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <!-- KPSS Takip logosu: "saat halkası". Dolan amber yay = hedefe ilerleme, ibreler = çalışma süresi. -->
-  <rect width="48" height="48" rx="12" fill="#1f2a48"/>
-  <circle cx="24" cy="24" r="13" fill="none" stroke="#3a4672" stroke-width="5.5"/>
-  <path d="M24 11 A13 13 0 1 1 11 24" fill="none" stroke="#f5b041" stroke-width="5.5" stroke-linecap="round"/>
-  <line x1="24" y1="24" x2="24" y2="17.5" stroke="#fdf3dc" stroke-width="2.4" stroke-linecap="round"/>
-  <line x1="24" y1="24" x2="28.5" y2="26.5" stroke="#fdf3dc" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- KPSS Takip logosu: "saat halkası". Dolan amber yay = hedefe ilerleme, ibreler = çalışma süresi.
+       Orta ton mor (#6d5bd0): yumuşak, açık ve koyu temada 3.4–5.2:1 kontrastla dengeli durur. -->
+  <rect width="48" height="48" rx="12" fill="#6d5bd0"/>
+  <circle cx="24" cy="24" r="13" fill="none" stroke="#8d7fe2" stroke-width="5.5"/>
+  <path d="M24 11 A13 13 0 1 1 11 24" fill="none" stroke="#ffc15e" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="24" y1="24" x2="24" y2="17.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="24" y1="24" x2="28.5" y2="26.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
 </svg>

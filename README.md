@@ -46,6 +46,19 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 - Uygulama gerçek PostgreSQL 16'ya karşı çalıştırıldı: Flyway migration + Hibernate şema doğrulaması başarılı; **79 uçtan uca API kontrolü** geçti; V1 → V2 → V3 migration'ları verisi olan veritabanında veri kaybı olmadan uygulandı (çift kayıt engelleme, çakışma, kronometre, net snapshot'ı, görev taşıma, silme kısıtları, doğrulama mesajları).
 - Frontend: `tsc` + `vite build` temiz; tüm sayfalar açık/koyu temada görsel olarak kontrol edildi.
 
+## Günlük kullanım (Windows)
+
+Kurulum bir kez yapıldıktan sonra (aşağıdaki **Kurulum** bölümü) komut yazmana gerek yok:
+
+| Dosya | Ne yapar |
+|---|---|
+| **`KPSS-Baslat.bat`** | Docker'ı ve veritabanını açar, arayüz değiştiyse derler, backend'i başlatır ve uygulamayı kendi penceresinde açar (http://localhost:8080). Pencere açık kaldıkça uygulama çalışır. |
+| **`KPSS-Guncelle.bat`** | GitHub'daki son sürümü indirir (`git pull`), gelen commit'leri ve değişen dosyaları gösterir, istersen uygulamayı yeni haliyle yeniden başlatır. Commit edilmemiş yerel değişikliğin varsa hiçbir şeye dokunmaz. |
+
+İpucu: `KPSS-Baslat.bat` için masaüstüne kısayol oluşturabilir (sağ tık → *Kısayol oluştur*), açılan pencerede Chrome menüsünden **Yayınla, kaydet ve paylaş → Uygulama olarak yükle** ile Başlat menüsüne mor saat simgesiyle ekleyebilirsin.
+
+Betiklerin her adımı açıklamalıdır: `scripts/baslat.ps1`, `scripts/guncelle.ps1`. Geliştirme yaparken (anında yenilenen arayüz) eski yöntem geçerli: backend `.\mvnw spring-boot:run` + frontend `npm run dev` → http://localhost:5173.
+
 ## Kurulum
 
 Gerekenler: **Java 21**, (Maven gerekmez: projede Maven Wrapper var), **Node.js 20.19+** (veya 22+), **Docker Desktop**. Yapay zekâ özellikleri için opsiyonel: **Ollama** + `qwen2.5:7b` ([kurulum](docs/03-ai-setup.md)).

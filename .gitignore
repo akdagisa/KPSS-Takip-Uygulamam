@@ -17,3 +17,7 @@ frontend/dist/
 backups/
 backend/backups/
 frontend/dist-demo/
+
+# Backend içine paketlenen arayüz (npm run build:app üretir)
+backend/src/main/resources/static/
+scripts/.yeniden-baslatiliyor
