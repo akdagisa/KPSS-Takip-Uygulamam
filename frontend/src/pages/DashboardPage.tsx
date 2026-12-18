@@ -9,6 +9,7 @@ import { Card, EmptyState, ErrorBanner, Loading, PageHeader, ProgressBar, StatCa
 import { MinutesBarChart, NetTrendChart } from '../components/charts'
 import { SubjectDot, TaskStatusBadge } from '../components/StatusBadges'
 import { ReviewButtons } from '../components/ReviewButtons'
+import { DailyQuoteCard } from '../components/DailyQuoteCard'
 
 export default function DashboardPage() {
   const { data: d, error, loading, reload } = useAsync(api.dashboard)
@@ -33,6 +34,8 @@ export default function DashboardPage() {
           </Link>
         ) : undefined}
       />
+
+      <DailyQuoteCard />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Bu hafta" icon={<Target size={16} />}

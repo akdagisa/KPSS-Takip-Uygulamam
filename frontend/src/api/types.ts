@@ -307,3 +307,23 @@ export interface SessionDraft {
 
 export interface ChatTurn { role: 'user' | 'assistant'; content: string }
 export interface CoachReply { reply: string; usedTools: { name: string; label: string }[] }
+
+// ---------------------------------------------------------------- Günün sözü
+export type QuoteCategory = 'AYET' | 'SOZ' | 'ATASOZU'
+
+export interface Quote {
+  id: number
+  category: QuoteCategory
+  text: string
+  /** Sure ve ayet no, söyleyen kişi ve yeri ya da "Atasözü" */
+  source: string
+  /** Hazır söz: silinemez, yalnızca kapatılabilir */
+  builtin: boolean
+  active: boolean
+}
+
+export interface DailyQuote {
+  date: string
+  /** Uygun söz yoksa (tüm türler kapalı) null */
+  quote: Quote | null
+}

@@ -76,6 +76,13 @@ function handle(method: string, url: URL, body: string | null): Response {
       return r ? json(r) : json({ status: 404, detail: 'Demoda bu ay için kayıtlı rapor yok.' }, 404)
     }
     case '/ai/status': return json(data.aiStatus)
+    case '/quotes': return json(data.quotes)
+    case '/quotes/categories': return json({ categories: ['AYET', 'SOZ', 'ATASOZU'] })
+    case '/quotes/today': {
+      // Backend'deki DailyQuotePicker ile aynı kural: gün numarası mod söz sayısı.
+      const day = Math.floor(RealDate.UTC(+data.today.slice(0, 4), +data.today.slice(5, 7) - 1, +data.today.slice(8, 10)) / 86_400_000)
+      return json({ date: data.today, quote: data.quotes[day % data.quotes.length] })
+    }
     default: return json({ status: 404, detail: 'Demoda bulunmayan istek: ' + p }, 404)
   }
 }

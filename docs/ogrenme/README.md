@@ -377,8 +377,16 @@ Cevaplarını rehberdeki ilgili bölümde bulabilirsin.
 9. Frontend'de `types.ts` dosyası neden var? (§11)
 10. Model "Türev" adında, listende olmayan bir konu söylerse ne olur? (§12)
 
+**Örnek olarak incele: "Günün sözü" özelliği.** Uçtan uca yeni bir özelliğin nasıl eklendiğini görmek için şu dosyaları sırayla oku. Pratik görevde izleyeceğin yol tam olarak bu:
+1. `backend/src/main/resources/db/migration/V4__daily_quote.sql`: yeni tablo, CHECK kısıtları ("kaynaksız söz olmaz" kuralı veritabanında da garanti), başlangıç verisi.
+2. `motivation/Quote.java` → `QuoteRepository.java`: entity ve Spring Data sorguları (metot adından sorgu üretimi: `findByUserIdOrderBySortOrderAscIdAsc`).
+3. `motivation/DailyQuotePicker.java`: **saf fonksiyon**. Veritabanı ve saat bilmez; "bugün" dışarıdan verilir. Bu yüzden testi (`DailyQuotePickerTest`) birkaç satır. Neden rastgele değil de `gün numarası mod söz sayısı`? Aynı gün aynı söz, liste hiç atlamadan döner, sayfa yenileme sonucu değiştirmez.
+4. `motivation/QuoteService.java` → `QuoteController.java`: iş kuralları (hazır söz silinmez → 400, aynı metin → 409) ve HTTP katmanı.
+5. `backup/BackupFile.java`: yeni veri yedeğe girmezse geri yüklemede kaybolur. Biçim sürümü 2'ye çıktı; **sürüm 1 dosyaları hâlâ kabul ediliyor** (geriye dönük uyumluluk).
+6. `frontend/src/components/DailyQuoteCard.tsx`: kendi verisini kendi çeker, hata alırsa hiçbir şey göstermez. Motivasyon kartı bozulsa da Dashboard çalışmaya devam eder (*hata izolasyonu*).
+
 **Pratik görev (önerilen):** Kendine küçük bir özellik seç; örneğin konulara "kaynak kitap" alanı ekle. Şu sırayla ilerle:
-1. `V4__...sql` migration'ını yaz.
+1. `V5__...sql` migration'ını yaz (V4 artık kullanıldı; migration numaraları hiç tekrar etmez).
 2. Entity'yi güncelle.
 3. DTO'yu güncelle.
 4. Servisi güncelle.

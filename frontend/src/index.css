@@ -34,6 +34,12 @@
   --chart-axis: #556274;
   --chart-surface: #e9edf2;
 }
+/* Günün sözü kartı: yumuşak temada parlak krem yerine kart yüzeyiyle uyumlu, sıcak ama sönük bir altın. */
+.soft .quote-card {
+  background-image: linear-gradient(135deg, #efe5cf, #e9edf2 55%, #ece2c9);
+  border-color: #cfae5c;
+}
+.soft .quote-chip-on { background-color: #efe5cf; }
 .dark {
   --chart-1: #338ced;
   --chart-2: #e76624;

@@ -3,6 +3,7 @@ import type {
   StudyType, Subject, Task, TaskInput, TaskStatus, Topic, TopicInput, TopicReview, WeakTopicReport,
   CalendarEvent, CalendarEventInput, Milestone, PeriodReport, UpcomingItem,
   AiStatus, ChatTurn, CoachReply, SessionDraft,
+  DailyQuote, Quote, QuoteCategory,
 } from './types'
 
 /** Backend'in döndürdüğü RFC 7807 ProblemDetail'i taşıyan hata. */
@@ -77,6 +78,14 @@ export const api = {
   updateMilestone: (id: number, m: { title: string; targetDate: string; description: string | null }) => put<Milestone>(`/milestones/${id}`, m),
   completeMilestone: (id: number, completed: boolean) => patch<Milestone>(`/milestones/${id}/complete`, { completed }),
   deleteMilestone: (id: number) => del(`/milestones/${id}`),
+
+  quoteToday: () => get<DailyQuote>('/quotes/today'),
+  quotes: () => get<Quote[]>('/quotes'),
+  createQuote: (q: { category: QuoteCategory; text: string; source: string }) => post<Quote>('/quotes', q),
+  setQuoteActive: (id: number, active: boolean) => patch<Quote>(`/quotes/${id}`, { active }),
+  deleteQuote: (id: number) => del(`/quotes/${id}`),
+  quoteCategories: () => get<{ categories: QuoteCategory[] }>('/quotes/categories'),
+  updateQuoteCategories: (categories: QuoteCategory[]) => put<{ categories: QuoteCategory[] }>('/quotes/categories', { categories }),
 
   aiStatus: () => get<AiStatus>('/ai/status'),
   quickLog: (text: string) => post<SessionDraft>('/ai/quick-log', { text }),
