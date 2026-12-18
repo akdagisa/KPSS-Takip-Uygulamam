@@ -4,6 +4,8 @@ KPSS hazırlık sürecini **veriye dayalı** yöneten kişisel bir web uygulamas
 
 ![Dashboard](docs/screenshots/dashboard-soft.png)
 ![Analiz](docs/screenshots/analysis-soft.png)
+![Takvim](docs/screenshots/calendar-soft.png)
+![Aylık rapor](docs/screenshots/monthly-report-soft.png)
 <sub>Ekran görüntüleri örnek (sahte) verilerle alınmıştır.</sub>
 
 ## Teknoloji
@@ -25,12 +27,13 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Phase 2 — Sistem tasarımı | ✅ [docs/02-system-design.md](docs/02-system-design.md) |
 | Phase 3 — MVP (dashboard, ders/konu, plan, oturum, haftalık analiz, deneme) | ✅ Tamamlandı ve test edildi |
 | Phase 4a — Eksik konu analizi, aralıklı tekrar sistemi (Flyway V2), Yumuşak tema | ✅ Tamamlandı ve test edildi |
-| Phase 4b — Takvim/milestone, haftalık/aylık raporlar, dışa aktarma | ⏳ |
+| Phase 4b — Takvim, resmî tarih doğrulaması, kilometre taşları (Flyway V3), haftalık/aylık raporlar | ✅ Tamamlandı ve test edildi |
+| Phase 4c — Veri dışa aktarma ve yedekleme | ⏳ |
 | Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
 
 **Neler doğrulandı?** (18 Aralık 2026)
-- `mvn test`: 42 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
-- Uygulama gerçek PostgreSQL 16'ya karşı çalıştırıldı: Flyway migration + Hibernate şema doğrulaması başarılı; **44 uçtan uca API kontrolü** geçti (çift kayıt engelleme, çakışma, kronometre, net snapshot'ı, görev taşıma, silme kısıtları, doğrulama mesajları).
+- `mvn test`: 54 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
+- Uygulama gerçek PostgreSQL 16'ya karşı çalıştırıldı: Flyway migration + Hibernate şema doğrulaması başarılı; **79 uçtan uca API kontrolü** geçti; V1 → V2 → V3 migration'ları verisi olan veritabanında veri kaybı olmadan uygulandı (çift kayıt engelleme, çakışma, kronometre, net snapshot'ı, görev taşıma, silme kısıtları, doğrulama mesajları).
 - Frontend: `tsc` + `vite build` temiz; tüm sayfalar açık/koyu temada görsel olarak kontrol edildi.
 
 ## Kurulum
@@ -95,6 +98,8 @@ Tüm endpoint listesi: [docs/02-system-design.md#3-api-endpoint-listesi-mvp](doc
 - **Net kuralı yapılandırılabilir** (varsayılan 4 yanlış = 1 doğru) ve denemeye *snapshot* olarak kaydedilir; kural değişse de eski netler değişmez.
 - **Resmî bilgi sabit kodlanmaz:** KPSS ders listesi, puan hesabı ve sınav tarihleri uygulamaya gömülü değildir; kullanıcı girer ve doğrular. Uygulama puan değil, yalnızca net gösterir.
 - **Şeffaf analiz:** her eksik konu önerisi hangi veriye dayandığını ve puan katkısını gösterir; 20 sorudan az veriyle doğru oranı yorumu yapılmaz.
+- **Resmî tarihler doğrulanmadan resmî gösterilmez:** "Doğrulandı" için kaynak bağlantısı şart (servis + DB CHECK); kaynak bağlantısı sadece http(s) (XSS önlemi).
+- **Raporlar otomatik:** kayıtlardan anlık hesaplanır; gelişen/gerileyen alan yorumu yalnızca yeterli veriyle yapılır.
 - **Aralıklı tekrar:** 1 gün → 1 hafta → 1 ay → 3 ay; "Zor" döngüyü sıfırlar. Her tekrar `topic_review` tablosunda saklanır.
 - **Çok kullanıcıya hazır:** tüm kök tablolar `user_id` taşır; kimlik doğrulama eklendiğinde yalnızca `CurrentUserProvider` değişir.
 
@@ -103,4 +108,5 @@ Tüm endpoint listesi: [docs/02-system-design.md#3-api-endpoint-listesi-mvp](doc
 - Spring Boot 3.5 hattının açık kaynak desteği 2026 ortasında bitti; Phase 5'te **Spring Boot 4.x**'e geçiş planlanıyor.
 - Haftalık hedefin geçmişi tutulmuyor; geçmiş haftalar mevcut hedefle karşılaştırılıyor.
 - Gece yarısını geçen oturum, başladığı güne yazılıyor.
-- Phase 4b: takvim/milestone (kaynak + doğrulama durumu), haftalık/aylık raporlar, CSV/JSON dışa aktarma.
+- Phase 4c: CSV/JSON dışa aktarma ve yedekten geri yükleme.
+- Konu tamamlanma tarihi V3 ile tutulmaya başlandı; daha önce tamamlanan konular raporlarda "tarihi bilinmiyor" olarak not edilir.
