@@ -16,3 +16,4 @@ frontend/dist/
 # Otomatik yedekler (kişisel veri içerir, repoya girmemeli)
 backups/
 backend/backups/
+frontend/dist-demo/

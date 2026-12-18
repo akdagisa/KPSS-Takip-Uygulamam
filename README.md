@@ -8,6 +8,11 @@ KPSS hazırlık sürecini **veriye dayalı** yöneten kişisel bir web uygulamas
 ![Aylık rapor](docs/screenshots/monthly-report-soft.png)
 <sub>Ekran görüntüleri örnek (sahte) verilerle alınmıştır.</sub>
 
+## Demo
+
+Backend kurmadan denemek için: `cd frontend && npm run build:demo` → `frontend/dist-demo/index.html` tek dosyasını tarayıcıda aç.
+Örnek (uydurma) verilerle, salt okunur çalışır; veriler gerçek API'den kaydedilmiş yanıtlardır (`frontend/src/demo/`).
+
 ## Teknoloji
 
 | Katman | Teknoloji |

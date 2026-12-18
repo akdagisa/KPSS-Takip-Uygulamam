@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { BarChart3, Bot, BookOpen, CalendarDays, CalendarRange, FileBarChart, ClipboardList, LayoutDashboard, Lightbulb, Menu, Moon, Palette, Settings, Sun, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { THEME_LABEL, useTheme } from '../lib/hooks'
+import { IS_DEMO } from '../lib/demo'
 import { cx } from './ui'
 
 const NAV = [
@@ -73,6 +74,11 @@ export default function Layout() {
       {open && <div className="border-b border-slate-200 bg-white p-3 lg:hidden dark:border-slate-800 dark:bg-slate-900">{nav}</div>}
 
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+        {IS_DEMO && (
+          <div className="no-print mb-5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-100">
+            <b>Demo:</b> örnek (uydurma) verilerle, salt okunur. Değişiklikler kaydedilmez; koç yalnızca hazır soru önerilerini yanıtlar ve yanıtlar gerçek modelden değil test sunucusundan alınmıştır.
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

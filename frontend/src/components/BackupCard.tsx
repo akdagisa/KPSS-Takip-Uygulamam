@@ -3,6 +3,7 @@ import { AlertTriangle, Download, FileSpreadsheet, Upload } from 'lucide-react'
 import { api } from '../api/client'
 import { toISODate } from '../lib/format'
 import { Button, Card, ErrorBanner, Modal } from './ui'
+import { IS_DEMO } from '../lib/demo'
 
 const CSV_SETS = [
   { key: 'sessions', label: 'Çalışma oturumları' },
@@ -72,11 +73,14 @@ export function BackupCard() {
     }
   }
 
+  // Demoda indirme bağlantıları bir sunucuya gidemez.
+  const demoBlock = (e: React.MouseEvent) => { if (IS_DEMO) { e.preventDefault(); setError('Demoda dosya indirme yok; kendi bilgisayarında çalıştırınca aktif olur.') } }
+
   return (
     <Card title="Veri ve yedekleme">
       <div className="flex flex-col gap-4 text-sm">
         <div>
-          <a href="/api/export/backup" download className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 font-medium text-white hover:bg-blue-700">
+          <a href="/api/export/backup" download onClick={demoBlock} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 font-medium text-white hover:bg-blue-700">
             <Download size={15} /> Tam yedeği indir (JSON)
           </a>
           <p className="mt-1.5 text-xs text-slate-500">Tüm verilerin tek dosyada. Uygulama açıkken her gün otomatik bir yedek de <code>backups/</code> klasörüne yazılır (son 14 gün).</p>
@@ -86,7 +90,7 @@ export function BackupCard() {
           <div className="mb-1.5 font-medium">Excel için CSV</div>
           <div className="flex flex-wrap gap-2">
             {CSV_SETS.map((c) => (
-              <a key={c.key} href={`/api/export/csv/${c.key}`} download
+              <a key={c.key} href={`/api/export/csv/${c.key}`} download onClick={demoBlock}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
                 <FileSpreadsheet size={14} /> {c.label}
               </a>

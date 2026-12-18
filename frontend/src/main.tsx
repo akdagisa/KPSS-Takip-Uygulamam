@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
+import { IS_DEMO } from './lib/demo'
 import './index.css'
 import Layout from './components/Layout'
 import DashboardPage from './pages/DashboardPage'
@@ -14,9 +15,13 @@ import CalendarPage from './pages/CalendarPage'
 import ReportsPage from './pages/ReportsPage'
 import CoachPage from './pages/CoachPage'
 
+// Demo tek HTML dosyası olarak yayınlanır: sunucu yönlendirmesi olmadığı için hash tabanlı router.
+const Router = IS_DEMO ? HashRouter : BrowserRouter
+if (IS_DEMO) await import('./demo/installDemo')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
@@ -31,6 +36,6 @@ createRoot(document.getElementById('root')!).render(
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </Router>
   </StrictMode>,
 )
