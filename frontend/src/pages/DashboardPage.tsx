@@ -5,10 +5,11 @@ import { useAsync } from '../lib/hooks'
 import { formatDate, formatHours, formatMinutes, formatNet, STUDY_TYPE_LABEL, weekdayShort } from '../lib/format'
 import { Card, EmptyState, ErrorBanner, Loading, PageHeader, ProgressBar, StatCard } from '../components/ui'
 import { MinutesBarChart, NetTrendChart } from '../components/charts'
-import { SubjectDot, TaskStatusBadge, TopicStatusBadge } from '../components/StatusBadges'
+import { SubjectDot, TaskStatusBadge } from '../components/StatusBadges'
+import { ReviewButtons } from '../components/ReviewButtons'
 
 export default function DashboardPage() {
-  const { data: d, error, loading } = useAsync(api.dashboard)
+  const { data: d, error, loading, reload } = useAsync(api.dashboard)
 
   if (loading && !d) return <Loading />
   if (error) return <ErrorBanner message={error} />
@@ -89,7 +90,8 @@ export default function DashboardPage() {
           )}
         </Card>
 
-        <Card title={<span className="inline-flex items-center gap-1.5"><RotateCcw size={14} /> Tekrar bekleyen konular</span>}>
+        <Card title={<span className="inline-flex items-center gap-1.5"><RotateCcw size={14} /> Tekrar bekleyen konular</span>}
+          action={<Link to="/analysis" className="text-xs font-medium text-blue-600 hover:underline">Analiz</Link>}>
           {d.reviewDue.length === 0 ? <EmptyState title="Tekrarı gelen konu yok" /> : (
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {d.reviewDue.map((t) => (
@@ -100,7 +102,7 @@ export default function DashboardPage() {
                       {t.subjectName}{t.nextReviewOn ? ` · tekrar: ${formatDate(t.nextReviewOn)}` : ''}
                     </div>
                   </div>
-                  <TopicStatusBadge s={t.status} />
+                  <ReviewButtons topicId={t.id} onReviewed={() => setTimeout(reload, 1200)} />
                 </li>
               ))}
             </ul>

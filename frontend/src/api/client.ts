@@ -1,6 +1,6 @@
 import type {
   Dashboard, ExamType, MockExam, MockExamInput, Session, SessionOutcome, Settings,
-  StudyType, Subject, Task, TaskInput, TaskStatus, Topic, TopicInput,
+  StudyType, Subject, Task, TaskInput, TaskStatus, Topic, TopicInput, TopicReview, WeakTopicReport,
 } from './types'
 
 /** Backend'in döndürdüğü RFC 7807 ProblemDetail'i taşıyan hata. */
@@ -59,6 +59,11 @@ export const api = {
   createTopic: (subjectId: number, t: TopicInput) => post<Topic>(`/subjects/${subjectId}/topics`, t),
   updateTopic: (id: number, t: TopicInput) => put<Topic>(`/topics/${id}`, t),
   deleteTopic: (id: number) => del(`/topics/${id}`),
+  /** quality: 2 = Zor, 3 = Orta, 5 = Kolay */
+  reviewTopic: (id: number, quality: number) => post<Topic>(`/topics/${id}/reviews`, { quality }),
+  topicReviews: (id: number) => get<TopicReview[]>(`/topics/${id}/reviews`),
+
+  weakTopics: () => get<WeakTopicReport>('/analysis/weak-topics'),
 
   tasks: (from: string, to: string) => get<Task[]>(`/tasks?from=${from}&to=${to}`),
   createTask: (t: TaskInput) => post<Task>('/tasks', t),

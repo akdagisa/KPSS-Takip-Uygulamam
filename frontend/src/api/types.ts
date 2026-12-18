@@ -34,6 +34,7 @@ export interface Topic {
   lastStudiedAt: string | null
   lastReviewedOn: string | null
   nextReviewOn: string | null
+  reviewStage: number
   notes: string | null
 }
 
@@ -169,4 +170,34 @@ export interface Dashboard {
   netTrend: { examId: number; name: string; date: string; net: number }[]
   thisWeekDaily: { date: string; minutes: number }[]
   weeklyTrend: { weekStart: string; minutes: number; goalMinutes: number }[]
+}
+
+export interface WeakTopicRecommendation {
+  topicId: number
+  topicName: string
+  subjectId: number
+  subjectName: string
+  subjectColor: string
+  status: TopicStatus
+  score: number
+  summary: string
+  reasons: { code: string; text: string; weight: number }[]
+  dataNotes: string[]
+}
+
+export interface WeakTopicReport {
+  generatedFor: string
+  examsConsidered: number
+  topicsAnalyzed: number
+  recommendations: WeakTopicRecommendation[]
+  limitations: string[]
+}
+
+export interface TopicReview {
+  id: number
+  reviewedOn: string
+  quality: number
+  stageAfter: number
+  nextReviewOn: string
+  notes: string | null
 }
