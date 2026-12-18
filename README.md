@@ -2,7 +2,8 @@
 
 KPSS hazırlık sürecini **veriye dayalı** yöneten kişisel bir web uygulaması: çalışma planı, gerçek çalışma süreleri (kronometre + manuel), ders/konu ilerlemesi, deneme sınavı netleri ve haftalık hedef takibi.
 
-![Dashboard](docs/screenshots/dashboard-light.png)
+![Dashboard](docs/screenshots/dashboard-soft.png)
+![Analiz](docs/screenshots/analysis-soft.png)
 <sub>Ekran görüntüleri örnek (sahte) verilerle alınmıştır.</sub>
 
 ## Teknoloji
@@ -23,11 +24,12 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Phase 1 — Gereksinim analizi | ✅ [docs/01-requirement-analysis.md](docs/01-requirement-analysis.md) |
 | Phase 2 — Sistem tasarımı | ✅ [docs/02-system-design.md](docs/02-system-design.md) |
 | Phase 3 — MVP (dashboard, ders/konu, plan, oturum, haftalık analiz, deneme) | ✅ Tamamlandı ve test edildi |
-| Phase 4 — Eksik konu analizi, tekrar sistemi, takvim, raporlar, dışa aktarma | ⏳ |
+| Phase 4a — Eksik konu analizi, aralıklı tekrar sistemi (Flyway V2), Yumuşak tema | ✅ Tamamlandı ve test edildi |
+| Phase 4b — Takvim/milestone, haftalık/aylık raporlar, dışa aktarma | ⏳ |
 | Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
 
 **Neler doğrulandı?** (18 Aralık 2026)
-- `mvn test`: 30 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
+- `mvn test`: 42 test geçti (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
 - Uygulama gerçek PostgreSQL 16'ya karşı çalıştırıldı: Flyway migration + Hibernate şema doğrulaması başarılı; **44 uçtan uca API kontrolü** geçti (çift kayıt engelleme, çakışma, kronometre, net snapshot'ı, görev taşıma, silme kısıtları, doğrulama mesajları).
 - Frontend: `tsc` + `vite build` temiz; tüm sayfalar açık/koyu temada görsel olarak kontrol edildi.
 
@@ -92,6 +94,8 @@ Tüm endpoint listesi: [docs/02-system-design.md#3-api-endpoint-listesi-mvp](doc
 - **Çift sayıma üç katmanlı koruma:** istemci üretimli `clientRequestId` (idempotency) → serviste çakışma kontrolü → DB'de exclusion constraint.
 - **Net kuralı yapılandırılabilir** (varsayılan 4 yanlış = 1 doğru) ve denemeye *snapshot* olarak kaydedilir; kural değişse de eski netler değişmez.
 - **Resmî bilgi sabit kodlanmaz:** KPSS ders listesi, puan hesabı ve sınav tarihleri uygulamaya gömülü değildir; kullanıcı girer ve doğrular. Uygulama puan değil, yalnızca net gösterir.
+- **Şeffaf analiz:** her eksik konu önerisi hangi veriye dayandığını ve puan katkısını gösterir; 20 sorudan az veriyle doğru oranı yorumu yapılmaz.
+- **Aralıklı tekrar:** 1 gün → 1 hafta → 1 ay → 3 ay; "Zor" döngüyü sıfırlar. Her tekrar `topic_review` tablosunda saklanır.
 - **Çok kullanıcıya hazır:** tüm kök tablolar `user_id` taşır; kimlik doğrulama eklendiğinde yalnızca `CurrentUserProvider` değişir.
 
 ## Bilinen sınırlamalar / sonraki adımlar
@@ -99,4 +103,4 @@ Tüm endpoint listesi: [docs/02-system-design.md#3-api-endpoint-listesi-mvp](doc
 - Spring Boot 3.5 hattının açık kaynak desteği 2026 ortasında bitti; Phase 5'te **Spring Boot 4.x**'e geçiş planlanıyor.
 - Haftalık hedefin geçmişi tutulmuyor; geçmiş haftalar mevcut hedefle karşılaştırılıyor.
 - Gece yarısını geçen oturum, başladığı güne yazılıyor.
-- Phase 4: eksik konu analizi (deneme yanlışları + son çalışma tarihi), tekrar planlaması, takvim/milestone (kaynak + doğrulama durumu), haftalık/aylık raporlar, CSV/JSON dışa aktarma.
+- Phase 4b: takvim/milestone (kaynak + doğrulama durumu), haftalık/aylık raporlar, CSV/JSON dışa aktarma.
