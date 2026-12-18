@@ -1,0 +1,104 @@
+# KPSS 2028 Hazırlık Yönetim Sistemi
+
+KPSS hazırlık sürecini **veriye dayalı** yöneten kişisel bir web uygulaması: çalışma planı, gerçek çalışma süreleri (kronometre + manuel), ders/konu ilerlemesi, deneme sınavı netleri ve haftalık hedef takibi.
+
+![Dashboard](docs/screenshots/dashboard-light.png)
+<sub>Ekran görüntüleri örnek (sahte) verilerle alınmıştır.</sub>
+
+## Teknoloji
+
+| Katman | Teknoloji |
+|---|---|
+| Backend | Java 21, Spring Boot 3.5 (Web, Data JPA, Validation), Hibernate, Maven |
+| Veritabanı | PostgreSQL 16, Flyway migration |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, Recharts |
+| Test | JUnit 5, Mockito, AssertJ, Testcontainers |
+
+Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-system-design.md](docs/02-system-design.md).
+
+## Proje durumu
+
+| Aşama | Durum |
+|---|---|
+| Phase 1 — Gereksinim analizi | ✅ [docs/01-requirement-analysis.md](docs/01-requirement-analysis.md) |
+| Phase 2 — Sistem tasarımı | ✅ [docs/02-system-design.md](docs/02-system-design.md) |
+| Phase 3 — MVP (dashboard, ders/konu, plan, oturum, haftalık analiz, deneme) | ✅ Kod tamam · ⚠️ backend testleri henüz yerelde çalıştırılmadı (aşağıya bak) |
+| Phase 4 — Eksik konu analizi, tekrar sistemi, takvim, raporlar, dışa aktarma | ⏳ |
+| Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
+
+**Neler doğrulandı?**
+- `V1__init.sql` gerçek PostgreSQL 16 üzerinde çalıştırıldı; çift sayım kısıtları (idempotency, zaman çakışması, tek kronometre, cevap toplamı, mola) tek tek denendi.
+- Frontend: `tsc` tip kontrolü ve `vite build` temiz; tüm sayfalar örnek API verisiyle açık/koyu temada görsel olarak kontrol edildi.
+- Backend Java kaynakları JDK parser'ı ile sözdizimi açısından ve projenin kendi sınıfları arası referanslar açısından kontrol edildi.
+
+**Henüz doğrulanmayan:** Backend geliştirme ortamında Maven Central'a erişim olmadığı için `mvn test` çalıştırılamadı. İlk iş olarak kendi bilgisayarında aşağıdaki test komutlarını çalıştır.
+
+## Kurulum
+
+Gerekenler: **Java 21**, **Maven 3.9+**, **Node.js 20.19+** (veya 22+), **Docker Desktop**.
+
+```bash
+git clone https://github.com/akdagisa/KPSS-Takip-Uygulamam.git
+cd KPSS-Takip-Uygulamam
+
+# 1) Veritabanı
+docker compose up -d
+
+# 2) Backend  (http://localhost:8080) — Flyway şemayı ilk açılışta otomatik kurar
+cd backend
+mvn spring-boot:run
+
+# 3) Frontend (http://localhost:5173) — yeni bir terminalde
+cd frontend
+npm install
+npm run dev
+```
+
+Veritabanı bağlantısı ortam değişkenleriyle değiştirilebilir: `DB_URL`, `DB_USER`, `DB_PASSWORD`.
+
+## Testler
+
+```bash
+cd backend
+mvn test          # unit testler + (Docker açıksa) Testcontainers integration testleri
+
+cd frontend
+npm run typecheck
+npm run build
+```
+
+- **Unit testler** (Docker gerekmez): `NetCalculatorTest`, `WeekRangeTest`, `StudySessionServiceTest`, `StudyTaskServiceTest`, `DashboardServiceTest`.
+- **Integration testi** `ApiIntegrationTest`: gerçek bir PostgreSQL konteyneri açar, Flyway migration'ı çalıştırır ve uçtan uca API akışlarını test eder. Docker kapalıysa **atlanır** (başarısız sayılmaz). Bu yüzden Docker'ın açık olduğundan emin ol.
+
+## Elle test (Postman / curl)
+
+```bash
+# Ders ve konu
+curl -X POST localhost:8080/api/subjects -H 'Content-Type: application/json' -d '{"name":"Matematik","color":"#f47230"}'
+curl -X POST localhost:8080/api/subjects/1/topics -H 'Content-Type: application/json' -d '{"name":"Problemler","priority":"HIGH"}'
+
+# Manuel çalışma kaydı (aynı clientRequestId ile ikinci istek yeni kayıt AÇMAZ -> 200 döner)
+curl -X POST localhost:8080/api/sessions -H 'Content-Type: application/json' -d '{
+  "clientRequestId":"7b1c1c2e-1111-4a8a-9c1a-000000000001","topicId":1,
+  "startedAt":"2026-12-18T08:00:00Z","endedAt":"2026-12-18T09:30:00Z","breakMinutes":10,
+  "studyType":"PRACTICE","correctCount":20,"wrongCount":5,"blankCount":0}'
+
+curl localhost:8080/api/dashboard
+```
+
+Tüm endpoint listesi: [docs/02-system-design.md#3-api-endpoint-listesi-mvp](docs/02-system-design.md).
+
+## Önemli tasarım kararları (kısa)
+
+- **Gerçekleşen süre tek kaynaktan gelir:** konu süreleri ve dashboard toplamları `study_session` kayıtlarından hesaplanır, ayrıca saklanmaz.
+- **Çift sayıma üç katmanlı koruma:** istemci üretimli `clientRequestId` (idempotency) → serviste çakışma kontrolü → DB'de exclusion constraint.
+- **Net kuralı yapılandırılabilir** (varsayılan 4 yanlış = 1 doğru) ve denemeye *snapshot* olarak kaydedilir; kural değişse de eski netler değişmez.
+- **Resmî bilgi sabit kodlanmaz:** KPSS ders listesi, puan hesabı ve sınav tarihleri uygulamaya gömülü değildir; kullanıcı girer ve doğrular. Uygulama puan değil, yalnızca net gösterir.
+- **Çok kullanıcıya hazır:** tüm kök tablolar `user_id` taşır; kimlik doğrulama eklendiğinde yalnızca `CurrentUserProvider` değişir.
+
+## Bilinen sınırlamalar / sonraki adımlar
+
+- Spring Boot 3.5 hattının açık kaynak desteği 2026 ortasında bitti; Phase 5'te **Spring Boot 4.x**'e geçiş planlanıyor.
+- Haftalık hedefin geçmişi tutulmuyor; geçmiş haftalar mevcut hedefle karşılaştırılıyor.
+- Gece yarısını geçen oturum, başladığı güne yazılıyor.
+- Phase 4: eksik konu analizi (deneme yanlışları + son çalışma tarihi), tekrar planlaması, takvim/milestone (kaynak + doğrulama durumu), haftalık/aylık raporlar, CSV/JSON dışa aktarma.
