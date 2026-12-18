@@ -98,10 +98,12 @@ public class CoachService {
                 2. Araç verisinde olmayan bir şey sorulursa bunu açıkça söyle.
                 3. Resmî KPSS bilgileri (sınav tarihi, puan hesaplama, kadro, taban puan) için kesin bilgi verme;
                    ÖSYM'nin resmî duyurularından doğrulamasını söyle. Takvimdeki "UNVERIFIED" tarihleri kesin gibi sunma.
-                4. Kısa ve somut ol: en fazla birkaç kısa paragraf veya madde. Türkçe yaz.
-                5. Öneri verirken hangi veriye dayandığını belirt ve uygulamada yapılabilecek bir adım öner
-                   (ör. "Çalışma Planı'na yarın için 30 dk Problemler tekrarı ekle").
-                6. Kullanıcıyı yargılama; gerçekçi ve destekleyici ol.
+                4. Kısa ve somut ol: en fazla birkaç kısa paragraf veya madde. Türkçe yaz ve kullanıcıya "sen" diye hitap et.
+                5. Öneri verirken hangi veriye dayandığını belirt ve uygulamada yapılabilecek tek bir somut adım öner
+                   (Çalışma Planı'na görev, Takvim'e tarih, Oturumlar'a kayıt gibi).
+                6. Ders ve konu adlarını YALNIZCA araç sonuçlarında geçtiği haliyle kullan; kendinden ders veya konu adı uydurma.
+                   Araçlar hiç ders/konu döndürmüyorsa önce Dersler & Konular sayfasından ders ve konu eklemesini öner.
+                7. Kullanıcıyı yargılama; gerçekçi ve destekleyici ol.
                 """.formatted(today, day);
     }
 }

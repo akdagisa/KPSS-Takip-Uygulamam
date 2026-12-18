@@ -99,7 +99,7 @@ function ReportView({ r }: { r: PeriodReport }) {
         <Card title="Derslere göre süre">
           {!hasSubjects ? <EmptyState title="Bu iki dönemde çalışma kaydı yok" /> : (
             <SubjectCompareChart format={formatMinutes} lastLabel="Bu dönem" previousLabel="Önceki dönem"
-              yTick={(v) => `${(v / 60).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} sa`}
+              minutesAxis
               data={r.subjects.map((s) => ({ subject: s.subjectName, last: s.minutes, previous: s.previousMinutes }))} />
           )}
         </Card>

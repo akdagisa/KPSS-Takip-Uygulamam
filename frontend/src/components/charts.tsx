@@ -13,6 +13,23 @@ const AXIS = 'var(--chart-axis)'
 
 const axisProps = { stroke: AXIS, tick: { fill: AXIS, fontSize: 12 }, tickLine: false, axisLine: false } as const
 
+/**
+ * Dakika ekseni için tam saat (60'ın katı) çizgileri üretir.
+ * Neden: veri boşken grafik kütüphanesi 0–1 dk gibi bir aralık seçip "0,1 sa, 0,1 sa, 0 sa" gibi
+ * yuvarlanınca tekrarlanan etiketler gösteriyordu. Ekseni biz belirleyince en az "0 sa / 1 sa" görünür.
+ */
+export function hourTicks(maxMinutes: number, maxTickCount = 5): number[] {
+  const hours = Math.max(1, Math.ceil(maxMinutes / 60))
+  // "Yuvarlak" adımlar (1, 2, 5, 10 ...) okunması kolay eksen verir: 0, 7, 14 yerine 0, 10, 20.
+  const stepHours = [1, 2, 5, 10, 20, 50, 100].find((s) => hours / s <= maxTickCount - 1) ?? Math.ceil(hours / (maxTickCount - 1))
+  const top = Math.ceil(hours / stepHours) * stepHours
+  const ticks: number[] = []
+  for (let h = 0; h <= top; h += stepHours) ticks.push(h * 60)
+  return ticks
+}
+
+const formatHourTick = (v: number) => `${(v / 60).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} sa`
+
 function TooltipBox({ title, rows }: { title: ReactNode; rows: { label: string; value: string; color?: string }[] }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-md dark:border-slate-700 dark:bg-slate-900">
@@ -31,13 +48,14 @@ function TooltipBox({ title, rows }: { title: ReactNode; rows: { label: string; 
 export function MinutesBarChart({ data, goal, goalLabel, height = 220 }: {
   data: { label: string; tooltip: string; minutes: number }[]; goal?: number; goalLabel?: string; height?: number
 }) {
+  const ticks = hourTicks(Math.max(goal ?? 0, ...data.map((d) => d.minutes)))
   return (
     <>
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: -4, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis dataKey="label" {...axisProps} />
-        <YAxis {...axisProps} tickFormatter={(v: number) => `${(v / 60).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} sa`} />
+        <YAxis {...axisProps} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} interval={0} tickFormatter={formatHourTick} />
         <Tooltip
           cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
           content={({ active, payload }) => active && payload?.length ? (
@@ -82,19 +100,22 @@ export function NetTrendChart({ data, height = 220 }: { data: { label: string; t
 }
 
 /** Ders bazında iki dönem karşılaştırması (iki seri, lejantlı). Varsayılan: son deneme vs önceki deneme neti. */
-export function SubjectCompareChart({ data, height = 260, format = formatNet, lastLabel = 'Son deneme', previousLabel = 'Önceki deneme', yTick }: {
+export function SubjectCompareChart({ data, height = 260, format = formatNet, lastLabel = 'Son deneme', previousLabel = 'Önceki deneme', minutesAxis = false }: {
   data: { subject: string; last: number; previous: number | null }[]; height?: number
   format?: (n: number) => string; lastLabel?: string; previousLabel?: string
-  /** Y ekseni etiket biçimi (ör. dakikayı saate çevirmek için). */
-  yTick?: (n: number) => string
+  /** true: değerler dakikadır; eksen tam saatlerle çizilir. */
+  minutesAxis?: boolean
 }) {
   const hasPrev = data.some((d) => d.previous != null)
+  const ticks = minutesAxis ? hourTicks(Math.max(0, ...data.flatMap((d) => [d.last, d.previous ?? 0]))) : undefined
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barGap={2}>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis dataKey="subject" {...axisProps} interval={0} />
-        <YAxis {...axisProps} tickFormatter={yTick} />
+        {ticks
+          ? <YAxis {...axisProps} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} interval={0} tickFormatter={formatHourTick} />
+          : <YAxis {...axisProps} allowDecimals={false} />}
         <Tooltip
           cursor={{ fill: 'var(--chart-grid)', opacity: 0.4 }}
           content={({ active, payload, label }) => active && payload?.length ? (
