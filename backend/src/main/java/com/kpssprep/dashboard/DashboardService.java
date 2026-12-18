@@ -1,5 +1,7 @@
 package com.kpssprep.dashboard;
 
+import com.kpssprep.calendar.CalendarDtos.UpcomingItem;
+import com.kpssprep.calendar.CalendarService;
 import com.kpssprep.common.WeekRange;
 import com.kpssprep.dashboard.DashboardDtos.DashboardResponse;
 import com.kpssprep.dashboard.DashboardDtos.NetPoint;
@@ -28,15 +30,20 @@ public class DashboardService {
     static final int NET_TREND_SIZE = 10;
     static final int WEEKLY_TREND_SIZE = 8;
     static final int REVIEW_LIST_SIZE = 8;
+    static final int UPCOMING_DAYS = 60;
+    static final int UPCOMING_LIMIT = 6;
+    static final int KPSS_HORIZON_DAYS = 730;
 
     private final SettingsService settings;
     private final StudyStatsService stats;
     private final TopicService topics;
     private final StudyTaskService tasks;
     private final MockExamService exams;
+    private final CalendarService calendar;
 
     public DashboardService(SettingsService settings, StudyStatsService stats, TopicService topics,
-                            StudyTaskService tasks, MockExamService exams) {
+                            StudyTaskService tasks, MockExamService exams, CalendarService calendar) {
+        this.calendar = calendar;
         this.settings = settings;
         this.stats = stats;
         this.topics = topics;
@@ -72,6 +79,10 @@ public class DashboardService {
                 .toList());
         Collections.reverse(trend); // grafik için eskiden yeniye
 
+        List<UpcomingItem> upcoming = calendar.upcoming(UPCOMING_DAYS, UPCOMING_LIMIT);
+        UpcomingItem nextKpss = calendar.upcoming(KPSS_HORIZON_DAYS, 200).stream()
+                .filter(i -> "KPSS".equals(i.category())).findFirst().orElse(null);
+
         return new DashboardResponse(
                 us.getTargetExamYear(), today, us.getWeeklyGoalMinutes(),
                 stats.totalMinutes(), thisWeek, lastWeek, goalPercent, stats.questionsIn(week),
@@ -79,7 +90,8 @@ public class DashboardService {
                 tasks.list(today, today),
                 last, netChange, trend,
                 stats.dailyMinutes(week.start(), week.endExclusive()),
-                stats.weeklyTrend(WEEKLY_TREND_SIZE));
+                stats.weeklyTrend(WEEKLY_TREND_SIZE),
+                upcoming, nextKpss);
     }
 
     static int goalPercent(long minutes, int goalMinutes) {

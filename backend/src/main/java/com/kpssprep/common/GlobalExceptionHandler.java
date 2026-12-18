@@ -42,7 +42,10 @@ public class GlobalExceptionHandler {
             Map.entry("mock_exam_exam_type_id_fkey", "Bu sınav türü kayıtlı denemelerde kullanılıyor."),
             Map.entry("mock_exam_result_subject_id_fkey",
                     "Bu ders deneme sonuçlarında kullanılıyor. Önce ilgili denemeleri silin veya düzenleyin."),
-            Map.entry("ux_result_exam_subject", "Bir denemede aynı ders iki kez girilemez.")
+            Map.entry("ux_result_exam_subject", "Bir denemede aynı ders iki kez girilemez."),
+            Map.entry("ck_event_verified_needs_source", "\"Doğrulandı\" olarak işaretlemek için resmî kaynak bağlantısı gerekli."),
+            Map.entry("ck_event_source_url", "Kaynak bağlantısı http:// veya https:// ile başlamalı."),
+            Map.entry("ck_event_range", "Bitiş tarihi başlangıç tarihinden önce olamaz.")
     );
 
     @ExceptionHandler(NotFoundException.class)

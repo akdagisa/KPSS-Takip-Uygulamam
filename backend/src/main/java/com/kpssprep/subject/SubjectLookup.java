@@ -89,7 +89,7 @@ public class SubjectLookup {
         if (topicId == null) return;
         topics.findById(topicId).ifPresent(t -> {
             if (t.getStatus() == TopicStatus.NOT_STARTED) {
-                t.setStatus(TopicStatus.IN_PROGRESS);
+                t.changeStatus(TopicStatus.IN_PROGRESS, java.time.Instant.now());
             }
         });
     }

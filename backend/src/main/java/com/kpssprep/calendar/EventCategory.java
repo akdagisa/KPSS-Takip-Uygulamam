@@ -1,0 +1,5 @@
+package com.kpssprep.calendar;
+
+public enum EventCategory {
+    KPSS, UNIVERSITY_EXAM, GRADUATION, PROJECT_DEADLINE, INTERNSHIP, APPLICATION, OFFICIAL_ANNOUNCEMENT, OTHER
+}

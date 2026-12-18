@@ -1,5 +1,6 @@
 package com.kpssprep.dashboard;
 
+import com.kpssprep.calendar.CalendarDtos.UpcomingItem;
 import com.kpssprep.mockexam.ExamDtos.MockExamResponse;
 import com.kpssprep.planner.TaskDtos.TaskResponse;
 import com.kpssprep.subject.SubjectDtos.TopicResponse;
@@ -43,7 +44,10 @@ public final class DashboardDtos {
             BigDecimal netChange,
             List<NetPoint> netTrend,
             List<DayPoint> thisWeekDaily,
-            List<WeekPoint> weeklyTrend
+            List<WeekPoint> weeklyTrend,
+            List<UpcomingItem> upcoming,
+            /** Takvimde kullanıcının girdiği ilk gelecek KPSS etkinliği; yoksa null (tarih uydurulmaz). */
+            UpcomingItem nextKpss
     ) {
     }
 }

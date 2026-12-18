@@ -12,6 +12,7 @@ import com.kpssprep.subject.SubjectDtos.TopicResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -26,9 +27,11 @@ public class TopicService {
     private final SubjectLookup lookup;
     private final CurrentUserProvider currentUser;
     private final SettingsService settings;
+    private final Clock clock;
 
     public TopicService(TopicRepository repository, TopicReviewRepository reviews, SubjectLookup lookup,
-                        CurrentUserProvider currentUser, SettingsService settings) {
+                        CurrentUserProvider currentUser, SettingsService settings, Clock clock) {
+        this.clock = clock;
         this.repository = repository;
         this.reviews = reviews;
         this.lookup = lookup;
@@ -98,9 +101,9 @@ public class TopicService {
         t.setLastReviewedOn(on);
         t.setNextReviewOn(r.nextReviewOn());
         if (r.needsRevision()) {
-            t.setStatus(TopicStatus.NEEDS_REVISION);
+            t.changeStatus(TopicStatus.NEEDS_REVISION, clock.instant());
         } else if (t.getStatus() == TopicStatus.NEEDS_REVISION) {
-            t.setStatus(TopicStatus.COMPLETED);
+            t.changeStatus(TopicStatus.COMPLETED, clock.instant());
         }
         return toResponses(List.of(t)).getFirst();
     }
@@ -127,7 +130,7 @@ public class TopicService {
         }
         boolean newlyCompleted = req.status() == TopicStatus.COMPLETED && t.getStatus() != TopicStatus.COMPLETED;
         t.setName(trimmedName);
-        if (req.status() != null) t.setStatus(req.status());
+        if (req.status() != null) t.changeStatus(req.status(), clock.instant());
         if (req.priority() != null) t.setPriority(req.priority());
         t.setEstimatedMinutes(req.estimatedMinutes());
         t.setLearningLevel(req.learningLevel());

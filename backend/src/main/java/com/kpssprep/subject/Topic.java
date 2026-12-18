@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 /**
@@ -53,6 +54,10 @@ public class Topic extends AuditableEntity {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
+    /** İlk kez tamamlandığı an (V3). V3 öncesi tamamlanan konular için bilinmiyor (null). */
+    @Column(name = "completed_at")
+    private Instant completedAt;
+
     /** Aralıklı tekrar döngüsündeki aşama (V2). Bkz. ReviewSchedule. */
     @Column(name = "review_stage", nullable = false)
     private int reviewStage;
@@ -62,6 +67,21 @@ public class Topic extends AuditableEntity {
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public TopicStatus getStatus() { return status; }
+    /**
+     * Durum değişimi tamamlanma zamanını da yönetir (kural tek yerde, entity içinde):
+     *  - COMPLETED'a ilk geçişte zaman damgası atanır,
+     *  - NEEDS_REVISION'a geçiş damgayı KORUR (konu daha önce bitirilmişti),
+     *  - NOT_STARTED / IN_PROGRESS'e geri dönüş damgayı siler.
+     */
+    public void changeStatus(TopicStatus newStatus, Instant now) {
+        if (newStatus == TopicStatus.COMPLETED && completedAt == null) {
+            completedAt = now;
+        } else if (newStatus == TopicStatus.NOT_STARTED || newStatus == TopicStatus.IN_PROGRESS) {
+            completedAt = null;
+        }
+        this.status = newStatus;
+    }
+
     public void setStatus(TopicStatus status) { this.status = status; }
     public Priority getPriority() { return priority; }
     public void setPriority(Priority priority) { this.priority = priority; }
@@ -75,6 +95,7 @@ public class Topic extends AuditableEntity {
     public void setNextReviewOn(LocalDate nextReviewOn) { this.nextReviewOn = nextReviewOn; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public Instant getCompletedAt() { return completedAt; }
     public int getReviewStage() { return reviewStage; }
     public void setReviewStage(int reviewStage) { this.reviewStage = reviewStage; }
     public int getSortOrder() { return sortOrder; }
