@@ -32,7 +32,7 @@ bir özelliğin dosyaları 4 klasöre dağılır. Feature paketleri daha sürdü
 Sebep: entity'yi dışarı açmak; lazy-loading hataları, istemeden alan sızdırma ve API'nin şemaya kilitlenmesi demek.
 
 **Çok kullanıcıya hazırlık:** Kök tablolar `user_id` taşır. Şu an `CurrentUserProvider` sabit `1` döner.
-Auth eklendiğinde (Spring Security + JWT/session) sadece bu sınıf değişir, sorgular zaten kullanıcıya göre filtreli.
+Giriş V5 ile eklendi (Spring Security + veritabanında oturum); bu sınıf artık giriş yapan kullanıcıyı döndürür, sorgular zaten kullanıcıya göre filtreli.
 
 ## 2. ER Diyagramı
 
@@ -117,6 +117,9 @@ Tümü `/api` altında, JSON. Hatalar RFC 7807 `ProblemDetail` formatında.
 | GET / POST | `/quotes` | Sözleri listele / kendi sözünü ekle (kaynak zorunlu, aynı metin 409) |
 | PATCH / DELETE | `/quotes/{id}` | `{ "active": false }` ile kapat / sil (hazır sözler silinmez, 400) |
 | GET / PUT | `/quotes/categories` | Gösterilecek türler: `AYET`, `SOZ`, `ATASOZU` |
+| GET | `/auth/status` | Giriş yapılmış mı, şifre belirlenmiş mi (girişsiz açık) — V5 |
+| POST | `/auth/login` | Giriş; yanlışta 401, 5 yanlıştan sonra 429 (girişsiz açık) — V5 |
+| POST | `/auth/logout`, `/auth/logout-all` | Bu cihazdan / tüm cihazlardan çıkış — V5 |
 
 ## 4. Frontend Sayfa Yapısı
 

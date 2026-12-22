@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
 import { IS_DEMO } from './lib/demo'
 import './index.css'
+import AuthGate from './components/AuthGate'
 import Layout from './components/Layout'
 import DashboardPage from './pages/DashboardPage'
 import SubjectsPage from './pages/SubjectsPage'
@@ -21,6 +22,7 @@ if (IS_DEMO) await import('./demo/installDemo')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <AuthGate>
     <Router>
       <Routes>
         <Route element={<Layout />}>
@@ -37,5 +39,6 @@ createRoot(document.getElementById('root')!).render(
         </Route>
       </Routes>
     </Router>
+    </AuthGate>
   </StrictMode>,
 )

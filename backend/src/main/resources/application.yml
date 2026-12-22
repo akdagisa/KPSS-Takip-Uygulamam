@@ -21,6 +21,11 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+  session:
+    timeout: 30d                 # cihaz 30 gün hatırlanır
+    jdbc:
+      initialize-schema: never   # tabloları Flyway kurar (V5)
+      cleanup-cron: "0 30 22 * * *"   # süresi dolan oturumları günde bir temizle (varsayılan: dakikada bir)
   mvc:
     problemdetails:
       enabled: true
@@ -30,6 +35,14 @@ server:
   # Yalnızca bu bilgisayardan erişilebilir. 0.0.0.0 olsaydı aynı Wi-Fi'daki herkes (yurt ağı!)
   # verilere, yedek indirme ve geri yükleme uçlarına ulaşabilirdi.
   address: ${SERVER_ADDRESS:127.0.0.1}
+  servlet:
+    session:
+      cookie:
+        name: KPSS_OTURUM
+        max-age: 30d             # tarayıcı kapansa da çerez kalır
+        http-only: true          # JavaScript okuyamaz (XSS olsa bile çalınamaz)
+        same-site: strict        # başka siteden gelen isteklere eklenmez (CSRF önlemi)
+        # secure: HTTPS bağlantıda Spring kendisi ekler; http://localhost'ta eklenmez
 
 app:
   ai:

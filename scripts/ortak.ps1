@@ -59,9 +59,9 @@ function YeniSifre([int]$uzunluk = 32) {
     return -join ($bytes | ForEach-Object { $harfler[$_ % $harfler.Length] })
 }
 
-# Uygulama şu an açık mı? Backend'e küçük bir istek atıp cevap gelip gelmediğine bakar.
+# Uygulama şu an açık mı? Backend'e küçük bir istek atıp cevap gelip gelmediğine bakar (bu adres girişsiz de açıktır).
 function UygulamaAcikMi {
-    try { Invoke-WebRequest "$AppUrl/api/settings" -UseBasicParsing -TimeoutSec 2 | Out-Null; return $true }
+    try { Invoke-WebRequest "$AppUrl/api/auth/status" -UseBasicParsing -TimeoutSec 2 | Out-Null; return $true }
     catch { return $false }
 }
 

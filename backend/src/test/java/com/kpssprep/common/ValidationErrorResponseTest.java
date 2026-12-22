@@ -5,6 +5,7 @@ import com.kpssprep.subject.SubjectService;
 import com.kpssprep.subject.TopicService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -20,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Docker gerektirmez; sadece web katmanını gerçek yapılandırmayla ayağa kaldırır.
  */
 @WebMvcTest(SubjectController.class)
+@AutoConfigureMockMvc(addFilters = false) // giriş kontrolü burada konu dışı (bkz. AuthIntegrationTest)
 class ValidationErrorResponseTest {
 
     @Autowired MockMvc mvc;

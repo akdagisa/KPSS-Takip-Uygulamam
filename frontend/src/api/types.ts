@@ -362,3 +362,6 @@ export interface AutoBackupStatus {
   count: number
   lastError: string | null
 }
+
+/** configured=false: henüz şifre belirlenmemiş. */
+export interface AuthStatus { authenticated: boolean; configured: boolean; username: string | null }

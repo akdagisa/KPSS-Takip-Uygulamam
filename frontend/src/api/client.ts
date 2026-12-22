@@ -3,7 +3,7 @@ import type {
   StudyType, Subject, Task, TaskInput, TaskStatus, Topic, TopicInput, TopicReview, WeakTopicReport,
   CalendarEvent, CalendarEventInput, Milestone, PeriodReport, UpcomingItem,
   AiStatus, ChatTurn, CoachReply, SessionDraft,
-  DailyQuote, Quote, QuoteCategory, CurriculumApplyResult, CurriculumPreview, AutoBackupStatus,
+  DailyQuote, Quote, QuoteCategory, CurriculumApplyResult, CurriculumPreview, AutoBackupStatus, AuthStatus,
 } from './types'
 
 /** Backend'in döndürdüğü RFC 7807 ProblemDetail'i taşıyan hata. */
@@ -18,6 +18,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Oturum yokken gelen her 401'de yayınlanır; AuthGate giriş ekranını açar. */
+export const AUTH_EXPIRED_EVENT = 'kpss-auth-expired'
+
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
   let res: Response
   try {
@@ -27,12 +30,13 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new ApiError(0, 'Sunucuya ulaşılamadı. Backend çalışıyor mu? (localhost:8080)')
+    throw new ApiError(0, 'Sunucuya ulaşılamadı. İnternet bağlantını ve uygulamanın açık olduğunu kontrol et.')
   }
   if (res.status === 204) return undefined as T
   const text = await res.text()
   const data = text ? JSON.parse(text) : undefined
   if (!res.ok) {
+    if (res.status === 401 && url !== '/auth/login') window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT))
     const errors = (data?.errors ?? {}) as Record<string, string>
     const detail = data?.detail ?? `İstek başarısız (${res.status})`
     const fields = Object.entries(errors).map(([k, v]) => `${k}: ${v}`).join(', ')
@@ -48,6 +52,11 @@ const patch = <T,>(url: string, body: unknown) => request<T>('PATCH', url, body)
 const del = (url: string) => request<void>('DELETE', url)
 
 export const api = {
+  authStatus: () => get<AuthStatus>('/auth/status'),
+  login: (username: string, password: string) => post<AuthStatus>('/auth/login', { username, password }),
+  logout: () => post<void>('/auth/logout', {}),
+  logoutAll: () => post<void>('/auth/logout-all', {}),
+
   dashboard: () => get<Dashboard>('/dashboard'),
 
   settings: () => get<Settings>('/settings'),

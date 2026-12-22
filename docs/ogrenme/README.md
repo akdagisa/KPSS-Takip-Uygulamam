@@ -236,6 +236,34 @@ Kişisel bir projede bile karşılaştığımız gerçek açıklar:
 
 **Genel ilke:** Dışarıdan gelen **her şey** (kullanıcı girdisi, dosya, model çıktısı) güvenilmeyen veri sayılır.
 
+### Giriş sistemi nasıl çalışıyor?
+
+**Ne?** Uygulamayı açan kişinin sen olduğunu kanıtlaman. İki ayrı soru var: "Kimsin?" (*authentication*) ve "Buna iznin var mı?" (*authorization*).
+
+**Neden?** Uygulama yalnızca bilgisayarındayken `127.0.0.1` yeterli korumaydı. İnternete açılınca adresi bilen herkes `/api/export/backup` ile bütün verini indirebilirdi.
+
+**Bir girişin yolculuğu**
+1. `KPSS-Sifre.bat` şifreni bir kez alır. `AccountService` şifreyi değil, **BCrypt özetini** `app_user` tablosuna yazar. Özetten şifreye geri dönülemez.
+2. Giriş ekranı (`AuthGate.tsx`) bilgileri `POST /api/auth/login` adresine gönderir.
+3. `LoginThrottle` denemeyi sayar: aynı adresten 5 yanlıştan sonra 15 dakika bekletir.
+4. Bilgiler doğruysa sunucu rastgele bir **oturum anahtarı** üretir, `spring_session` tablosuna kaydeder ve tarayıcıya **çerez** olarak verir.
+5. Tarayıcı çerezi sonraki her isteğe kendisi ekler. `SecurityConfig` anahtarı kontrol eder; geçerli değilse istek controller'a hiç ulaşmaz ve **401** döner.
+
+**Küçük ama önemli kararlar**
+
+| Karar | Neden? |
+|---|---|
+| Her `/api` adresi varsayılan olarak kapalı | Yeni bir adres ekleyip korumayı unutsan bile açıkta kalmaz |
+| Çerez `HttpOnly` | JavaScript okuyamaz; XSS olsa bile anahtar çalınamaz |
+| Çerez `SameSite=Strict` | Başka bir site senin adına istek gönderemez (**CSRF** önlemi) |
+| "Kullanıcı adı **veya** şifre yanlış" | Hangisinin yanlış olduğunu söylemek saldırgana ipucu verir |
+| Oturumlar veritabanında | Sunucu yeniden başlasa da tekrar giriş gerekmez; "tüm cihazlardan çık" mümkün olur |
+| İlk şifre web sayfasından belirlenemez | İnternete açık adreste senden önce davranan biri belirleyebilirdi |
+
+**Projede nerede?** `backend/src/main/java/com/kpssprep/auth/`, `V5__login.sql`, `frontend/src/components/AuthGate.tsx`. En önemli test: `AuthIntegrationTest.everyApiEndpointRejectsAnonymousRequests`, bütün adresleri kendisi bulur ve girişsiz hepsinin 401 verdiğini doğrular.
+
+**Kendin dene:** Giriş yaptıktan sonra F12 > Application > Cookies bölümünde `KPSS_OTURUM` çerezini bul ve sil. Sayfayı yenileyince giriş ekranı gelir: sunucu seni yalnızca o anahtardan tanıyordu.
+
 ---
 
 ## 11. Frontend: React + TypeScript
@@ -399,6 +427,7 @@ Cevaplarını rehberdeki ilgili bölümde bulabilirsin.
 8. Koçun "tüm verileri sil" talimatını uygulayamamasının sebebi nedir? (§10)
 9. Frontend'de `types.ts` dosyası neden var? (§11)
 10. Model "Türev" adında, listende olmayan bir konu söylerse ne olur? (§12)
+11. Veritabanı çalınsa bile şifren neden doğrudan okunamaz? (§10)
 
 **Örnek olarak incele: "Günün sözü" özelliği.** Uçtan uca yeni bir özelliğin nasıl eklendiğini görmek için şu dosyaları sırayla oku. Pratik görevde izleyeceğin yol tam olarak bu:
 1. `backend/src/main/resources/db/migration/V4__daily_quote.sql`: yeni tablo, CHECK kısıtları ("kaynaksız söz olmaz" kuralı veritabanında da garanti), başlangıç verisi.
@@ -409,7 +438,7 @@ Cevaplarını rehberdeki ilgili bölümde bulabilirsin.
 6. `frontend/src/components/DailyQuoteCard.tsx`: kendi verisini kendi çeker, hata alırsa hiçbir şey göstermez. Motivasyon kartı bozulsa da Dashboard çalışmaya devam eder (*hata izolasyonu*).
 
 **Pratik görev (önerilen):** Kendine küçük bir özellik seç; örneğin konulara "kaynak kitap" alanı ekle. Şu sırayla ilerle:
-1. `V5__...sql` migration'ını yaz (V4 artık kullanıldı; migration numaraları hiç tekrar etmez).
+1. `V6__...sql` migration'ını yaz (V5 artık kullanıldı; migration numaraları hiç tekrar etmez).
 2. Entity'yi güncelle.
 3. DTO'yu güncelle.
 4. Servisi güncelle.

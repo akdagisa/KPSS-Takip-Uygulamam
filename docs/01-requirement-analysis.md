@@ -36,7 +36,7 @@ Plan (StudyTask), konu ilerlemesi ve raporlar bu iki kaynağın üzerine kurulur
 
 ## 3. Fonksiyonel olmayan gereksinimler
 
-- **Localhost'ta çalışmalı**, kimlik doğrulama yok, ama veri modeli `user_id` taşır (çok kullanıcıya geçiş = auth eklemek + `CurrentUserProvider`'ı değiştirmek).
+- **Localhost'ta çalışmalı**, kimlik doğrulama yok (Flyway V5 ile sonradan eklendi), ama veri modeli `user_id` taşır (çok kullanıcıya geçiş = auth eklemek + `CurrentUserProvider`'ı değiştirmek).
 - **Türkçe arayüz**, kod ve API İngilizce (endüstri standardı, eğitim dilinle uyumlu).
 - **Doğrulanmamış resmî bilgi yok**: KPSS ders listesi, net kuralı, puan hesabı kodda sabit değil. Seed verisi yalnızca kullanıcı onayıyla eklenecek bir örnek; sistem puan hesaplamaz, sadece net gösterir.
 - **Veri bütünlüğü**: FK'ler, CHECK constraint'ler, Flyway ile versiyonlu şema.
