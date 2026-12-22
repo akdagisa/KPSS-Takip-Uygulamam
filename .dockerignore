@@ -1,0 +1,13 @@
+# Pakete yalnızca gereken klasörler girer. Şifreler (.env) ve yedekler hiçbir koşulda girmez.
+*
+!backend
+!frontend
+**/.env
+**/.env.*
+**/*.log
+backend/target
+backend/backups
+backend/src/main/resources/static
+frontend/node_modules
+frontend/dist
+frontend/dist-demo

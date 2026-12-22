@@ -1,0 +1,22 @@
+# İnternetteki sunucuda geçerli ayarlar. Dockerfile "server" profilini açar; bilgisayarda bu dosya kullanılmaz.
+# Hiçbir sunucu firmasına özel ayar yoktur: aynı paket Docker çalıştıran her yerde açılır.
+server:
+  port: ${PORT:8080}             # kapı numarasını sunucu firması belirler
+  address: 0.0.0.0               # konteynerin dışından gelen istekleri kabul et (koruma: giriş sistemi + HTTPS)
+  # Tarayıcı ile uygulama arasında sunucunun "ön kapısı" (proxy) var. Gerçek adres ve HTTPS bilgisi
+  # X-Forwarded-* başlıklarında gelir. "native" listenin SONUNDAN okur: baştaki adresleri istemci uydurabilir,
+  # uydurma adresle şifre deneme sınırı aşılamaz.
+  forward-headers-strategy: native
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,text/javascript,application/javascript,application/json,application/manifest+json,image/svg+xml
+  servlet:
+    session:
+      cookie:
+        secure: true             # oturum çerezi yalnızca HTTPS ile gönderilir
+
+app:
+  ai:
+    enabled: false               # Ollama bilgisayarda çalışır, sunucudan ulaşılamaz
+  backup:
+    enabled: false               # sunucunun diski geçicidir; günlük yedeği bilgisayardaki uygulama alır

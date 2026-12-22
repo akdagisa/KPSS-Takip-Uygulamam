@@ -1,6 +1,7 @@
 package com.kpssprep.common;
 
 import java.io.IOException;
+import java.time.Duration;
 
 import org.springframework.boot.web.server.MimeMappings;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
@@ -9,6 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
@@ -42,6 +44,11 @@ public class SpaFallbackConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // Vite bu dosyaların adına içeriğin özetini yazar (index-D7Vcc1.js): içerik değişirse ad da değişir.
+        // Bu yüzden tarayıcı bir kez indirip saklayabilir. index.html saklanmaz, hep güncel adları gösterir.
+        registry.addResourceHandler("/assets/**")
+                .addResourceLocations("classpath:/" + STATIC_DIR + "assets/")
+                .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
         registry.addResourceHandler("/**")
                 .addResourceLocations("classpath:/" + STATIC_DIR)
                 .resourceChain(true)

@@ -382,6 +382,27 @@ git log --oneline | Select-Object -First 15
 
 **Kendin dene:** Uygulama açıkken telefonundan (aynı Wi-Fi) `http://bilgisayarın-ip:8080` adresini açmayı dene: bağlanamaman gerekiyor.
 
+## 13.7 Sunucu paketi: Dockerfile ne yapar?
+
+**Ne?** Uygulamayı, Java'sı ve ayarlarıyla birlikte tek bir pakete (*image*) koyan tarif. Paketi çalıştıran bilgisayarda Java veya Node kurulu olması gerekmez.
+
+**Neden?** "Bende çalışıyordu" sorununu kaldırır ve tek bir firmaya bağlanmayı önler: Docker çalıştıran her sunucu aynı paketi açabilir.
+
+**Nasıl çalışır?** Üç aşama vardır (*multi-stage build*):
+1. Node, arayüzü derler.
+2. Maven, arayüzü de içine koyarak backend'i derler.
+3. Sonuç, içinde yalnızca Java olan temiz bir pakete kopyalanır. Derleme araçları ve kaynak kod dışarıda kalır.
+
+**Öğretici ayrıntılar**
+- *Profil:* `application-server.yml` yalnızca `server` profili açıkken okunur. Bilgisayardaki ayarlar (`127.0.0.1`, Koçum, yedek) hiç değişmez.
+- *Ön kapı (proxy):* İstek uygulamaya sunucu firmasının kapısından geçerek gelir; gerçek adres `X-Forwarded-For` başlığındadır. Bu listenin başını istemci uydurabilir, sonunu kapı ekler. Şifre deneme sınırı bu yüzden sondaki adrese bakar (testi: `ServerProfileIntegrationTest`).
+- *CDS arşivi:* Java açılırken binlerce sınıfı okuyup denetler. Paket hazırlanırken bir deneme açılışı yapılır ve sonuç dosyaya yazılır; gerçek açılış bu hazır dosyayı kullanır.
+- *Önbellek:* `index-D7Vcc1.js` gibi adlarda içeriğin özeti vardır. İçerik değişince ad da değiştiği için telefon dosyayı bir kez indirip saklayabilir.
+
+**Kendin dene:** `docker build -t kpss .` ile paketi oluştur, sonra `docker images kpss` ile boyutuna bak.
+
+---
+
 ## 14. Hata günlüğü
 
 Bu projede **gerçekten** yaşadığımız hatalar. Her biri genel bir derse işaret ediyor.

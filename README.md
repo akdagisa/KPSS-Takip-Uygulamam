@@ -43,10 +43,11 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Hazır konu şablonu — KPSS Lisans GY-GK (7 ders, 75 konu, kaynaklı); önizleme + yalnızca eksikleri ekleme | ✅ Tamamlandı ve test edildi |
 | Giriş — kullanıcı adı + şifre, 30 gün hatırlama, deneme sınırı, tüm cihazlardan çıkış (Flyway V5) | ✅ Tamamlandı ve test edildi |
 | Bulut veritabanına geçiş aracı — yedekle, kopyala, karşılaştır; doğrulanmış şifreli bağlantı | ✅ Araç test edildi (gerçek bulut hesabıyla henüz çalıştırılmadı) |
-| Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
+| Sunucu paketi (Docker) — internetten, telefonla kullanım için: [docs/04-sunucu-kurulumu.md](docs/04-sunucu-kurulumu.md) | ✅ Paket yerelde test edildi (henüz yayınlanmadı) |
+| Phase 5 — Test genişletme | ⏳ |
 
 **Neler doğrulandı?**
-- 22 Aralık 2026: `mvn test` **119 test, 0 atlanan** (Testcontainers dahil). Bulut aracı, sertifika doğrulamalı bağlantıyla PostgreSQL 18'e karşı da denendi.
+- 22 Aralık 2026: `mvn test` **121 test, 0 atlanan** (Testcontainers dahil). Sunucu paketi 0,1 işlemci ve 512 MB sınırıyla, telefon boyutunda gerçek tarayıcıda denendi (en yüksek bellek 228 MB). Bulut aracı, sertifika doğrulamalı bağlantıyla PostgreSQL 18'e karşı da denendi.
 - Giriş: V4 → V5 geçişi verisi olan veritabanında ve giriş/çıkış telefon boyutunda gerçek tarayıcıda denendi.
 - Aşağıdakiler 18 Aralık 2026 tarihlidir:
 - `mvnw test`: **87 test, 0 atlanan** (Testcontainers integration testleri dahil, Windows + Docker Desktop üzerinde) (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
