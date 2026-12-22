@@ -264,6 +264,22 @@ Kişisel bir projede bile karşılaştığımız gerçek açıklar:
 
 **Kendin dene:** Giriş yaptıktan sonra F12 > Application > Cookies bölümünde `KPSS_OTURUM` çerezini bul ve sil. Sayfayı yenileyince giriş ekranı gelir: sunucu seni yalnızca o anahtardan tanıyordu.
 
+### Veriyi buluta taşımak: neden kopyala-yapıştır değil?
+
+**Ne?** `KPSS-Bulut.bat`, bilgisayarındaki veritabanını internetteki bir PostgreSQL'e kopyalar. Uygulama aynı kalır; yalnızca bağlandığı adres değişir.
+
+**Nasıl çalışır?** `CloudMigration.java` şu sırayı izler:
+1. Hedefte tabloları Flyway kurar (V1'den V5'e aynı dosyalar).
+2. Yerel veriyi yedekleme koduyla dışa aktarır ve hedefe yükler.
+3. Hedefi **tekrar** dışa aktarır ve ikisini karşılaştırır. Id'ler iki tarafta farklı olabileceği için `comparable()` onları "listede kaçıncı" bilgisine çevirir.
+4. Tek fark bile varsa transaction geri alınır, hedef boş kalır ve uygulama eski veritabanını kullanmaya devam eder.
+
+**Neden böyle?** "Hata vermedi" ile "doğru kopyalandı" aynı şey değildir. Yazdığını geri okuyup karşılaştırmak bunu kanıtlar.
+
+**Şifreli olması yetmez:** Bağlantıda `sslmode=verify-full` kullanılır. Yalnızca şifrelemek, *kiminle* konuştuğunu garanti etmez; araya giren biri de şifreli konuşabilir. `verify-full` karşı tarafın sertifikasını da denetler.
+
+**Kendin dene:** `CloudMigrationIntegrationTest.ifCopyDiffers_cloudStaysEmpty` testini oku. Hedef veritabanı kayıtları bilerek bozuyor; araç bunu fark edip her şeyi geri alıyor.
+
 ---
 
 ## 11. Frontend: React + TypeScript

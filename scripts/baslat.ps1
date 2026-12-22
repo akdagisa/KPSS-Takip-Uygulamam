@@ -33,43 +33,52 @@ switch ($durum) {
     }
 }
 
-# 2) Veritabanı Docker içinde çalışır. Docker Desktop kapalıysa açıp hazır olmasını bekleriz.
-Adim 2 'Docker ve veritabanı'
-docker info *> $null
-if ($LASTEXITCODE -ne 0) {
-    $dockerExe = "$Env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
-    if (-not (Test-Path $dockerExe)) { Dur 'Docker Desktop bulunamadı. Kurulu olduğundan emin ol.' }
-    Bilgi 'Docker Desktop kapalı, açıyorum (ilk açılış 1-2 dakika sürebilir)...'
-    Start-Process $dockerExe
-    $sure = 0
-    do { Start-Sleep -Seconds 3; $sure += 3; docker info *> $null } while ($LASTEXITCODE -ne 0 -and $sure -lt 180)
-    if ($LASTEXITCODE -ne 0) { Dur 'Docker 3 dakikada hazır olmadı. Docker Desktop penceresine bak, sonra tekrar dene.' }
-}
-Tamam 'Docker hazır.'
+# 2) Veritabanı ya buluttadır (KPSS-Bulut ile geçildiyse; Docker gerekmez) ya da bu bilgisayarda Docker içinde.
+Adim 2 'Veritabanı'
+$bulut = BulutSunucusu
+if ($bulut) {
+    if (-not (BulutaUlasiliyorMu $bulut)) {
+        Dur 'Bulut veritabanına ulaşılamadı. İnternetini kontrol et; bağlıysan bu ağ veritabanı bağlantısını engelliyor olabilir (telefonunun internetiyle dene).'
+    }
+    Tamam 'Bulut veritabanı kullanılıyor.'
+} else {
+    # Docker Desktop kapalıysa açıp hazır olmasını bekleriz.
+    docker info *> $null
+    if ($LASTEXITCODE -ne 0) {
+        $dockerExe = "$Env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
+        if (-not (Test-Path $dockerExe)) { Dur 'Docker Desktop bulunamadı. Kurulu olduğundan emin ol.' }
+        Bilgi 'Docker Desktop kapalı, açıyorum (ilk açılış 1-2 dakika sürebilir)...'
+        Start-Process $dockerExe
+        $sure = 0
+        do { Start-Sleep -Seconds 3; $sure += 3; docker info *> $null } while ($LASTEXITCODE -ne 0 -and $sure -lt 180)
+        if ($LASTEXITCODE -ne 0) { Dur 'Docker 3 dakikada hazır olmadı. Docker Desktop penceresine bak, sonra tekrar dene.' }
+    }
+    Tamam 'Docker hazır.'
 
-# Veritabanı şifresi: ilk açılışta rastgele üretilip .env'ye yazılır. docker compose ve Spring Boot ikisi de oradan okur.
-$ayarlar = EnvOku
-if (-not $ayarlar['DB_PASSWORD']) {
-    EnvYaz 'DB_PASSWORD' (YeniSifre)
+    # Veritabanı şifresi: ilk açılışta rastgele üretilip .env'ye yazılır. docker compose ve Spring Boot ikisi de oradan okur.
     $ayarlar = EnvOku
-    Bilgi 'Güçlü bir veritabanı şifresi üretildi ve .env dosyasına kaydedildi (GitHub''a gönderilmez).'
-}
+    if (-not $ayarlar['DB_PASSWORD']) {
+        EnvYaz 'DB_PASSWORD' (YeniSifre)
+        $ayarlar = EnvOku
+        Bilgi 'Güçlü bir veritabanı şifresi üretildi ve .env dosyasına kaydedildi (GitHub''a gönderilmez).'
+    }
 
-docker compose up -d *> $null       # postgres konteynerini başlatır; ayar değiştiyse yeniden oluşturur (veriler volume'da kalır)
-if ($LASTEXITCODE -ne 0) { Dur "Veritabanı konteyneri başlatılamadı. Elle denemek için: docker compose up -d" }
-$sure = 0
-do {
-    $durum = docker inspect -f '{{.State.Health.Status}}' kpss-postgres 2>$null
-    if ($durum -eq 'healthy') { break }
-    Start-Sleep -Seconds 2; $sure += 2
-} while ($sure -lt 60)
-if ($durum -ne 'healthy') { Dur 'Veritabanı 60 saniyede hazır olmadı.' }
-# Şifreyi veritabanına uygula. POSTGRES_PASSWORD yalnızca İLK kurulumda kullanıldığı için mevcut veritabanında
-# şifreyi bu komut değiştirir. Konteynerin içinden bağlandığımız için eski şifreyi bilmek gerekmez.
-# Komut stdin ile gönderilir: şifre işlem listesinde (komut satırında) görünmez. Her açılışta güvenle tekrar edilebilir.
-"ALTER USER kpss WITH PASSWORD '$($ayarlar['DB_PASSWORD'])';" | docker exec -i kpss-postgres psql -q -U kpss -d kpss *> $null
-if ($LASTEXITCODE -ne 0) { Dur 'Veritabanı şifresi uygulanamadı.' }
-Tamam 'Veritabanı hazır (kpss-postgres, yalnızca bu bilgisayardan erişilebilir). Verilerin Docker "volume" içinde saklanıyor.'
+    docker compose up -d *> $null       # postgres konteynerini başlatır; ayar değiştiyse yeniden oluşturur (veriler volume'da kalır)
+    if ($LASTEXITCODE -ne 0) { Dur "Veritabanı konteyneri başlatılamadı. Elle denemek için: docker compose up -d" }
+    $sure = 0
+    do {
+        $durum = docker inspect -f '{{.State.Health.Status}}' kpss-postgres 2>$null
+        if ($durum -eq 'healthy') { break }
+        Start-Sleep -Seconds 2; $sure += 2
+    } while ($sure -lt 60)
+    if ($durum -ne 'healthy') { Dur 'Veritabanı 60 saniyede hazır olmadı.' }
+    # Şifreyi veritabanına uygula. POSTGRES_PASSWORD yalnızca İLK kurulumda kullanıldığı için mevcut veritabanında
+    # şifreyi bu komut değiştirir. Konteynerin içinden bağlandığımız için eski şifreyi bilmek gerekmez.
+    # Komut stdin ile gönderilir: şifre işlem listesinde (komut satırında) görünmez. Her açılışta güvenle tekrar edilebilir.
+    "ALTER USER kpss WITH PASSWORD '$($ayarlar['DB_PASSWORD'])';" | docker exec -i kpss-postgres psql -q -U kpss -d kpss *> $null
+    if ($LASTEXITCODE -ne 0) { Dur 'Veritabanı şifresi uygulanamadı.' }
+    Tamam 'Veritabanı hazır (kpss-postgres, yalnızca bu bilgisayardan erişilebilir). Verilerin Docker "volume" içinde saklanıyor.'
+}
 
 # 3) Arayüz: React kodu derlenip backend'in static klasörüne yazılır; böylece tek adres yeter.
 #    Sadece gerekirse derleriz: hiç derlenmemişse ya da frontend dosyaları son derlemeden yeniyse.

@@ -7,16 +7,16 @@ Write-Host "Giriş bilgileri belirleniyor..." -ForegroundColor Magenta
 
 # 1) Bilgiler veritabanına yazılacağı için veritabanı açık olmalı.
 Adim 1 'Veritabanı'
-$durum = docker inspect -f '{{.State.Health.Status}}' kpss-postgres 2>$null
-if ($durum -ne 'healthy') { Dur 'Veritabanı kapalı. Önce KPSS-Baslat ile uygulamayı aç, sonra bunu tekrar çalıştır.' }
+$bulut = BulutSunucusu
+if ($bulut) {
+    if (-not (BulutaUlasiliyorMu $bulut)) { Dur 'Bulut veritabanına ulaşılamadı. İnternet bağlantını kontrol et.' }
+} else {
+    $durum = docker inspect -f '{{.State.Health.Status}}' kpss-postgres 2>$null
+    if ($durum -ne 'healthy') { Dur 'Veritabanı kapalı. Önce KPSS-Baslat ile uygulamayı aç, sonra bunu tekrar çalıştır.' }
+}
 Tamam 'Veritabanı açık.'
 
 # 2) Şifre yazılırken ekranda görünmez; yazım hatasına karşı iki kez sorulur.
-function GizliOku([string]$soru) {
-    $gizli = Read-Host $soru -AsSecureString
-    return (New-Object System.Net.NetworkCredential('', $gizli)).Password
-}
-
 Adim 2 'Kullanıcı adı ve şifre'
 do {
     $ad = (Read-Host '    Kullanıcı adı (İngilizce harf ve rakam, en az 3 karakter)').Trim()

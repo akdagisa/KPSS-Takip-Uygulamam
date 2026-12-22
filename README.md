@@ -42,10 +42,12 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Günün sözü — ayet, kaynaklı özlü söz ve atasözleri (Flyway V4); kendi sözünü ekleme, tür seçimi; yedeğe dahil | ✅ Tamamlandı ve test edildi |
 | Hazır konu şablonu — KPSS Lisans GY-GK (7 ders, 75 konu, kaynaklı); önizleme + yalnızca eksikleri ekleme | ✅ Tamamlandı ve test edildi |
 | Giriş — kullanıcı adı + şifre, 30 gün hatırlama, deneme sınırı, tüm cihazlardan çıkış (Flyway V5) | ✅ Tamamlandı ve test edildi |
+| Bulut veritabanına geçiş aracı — yedekle, kopyala, karşılaştır; doğrulanmış şifreli bağlantı | ✅ Araç test edildi (gerçek bulut hesabıyla henüz çalıştırılmadı) |
 | Phase 5 — Test genişletme, Docker ile tam paketleme | ⏳ |
 
 **Neler doğrulandı?**
-- Giriş (22 Aralık 2026): 115 testin tamamı geçti. Docker imajı o an indirilemediği için 14 integration testi Testcontainers yerine kurulu bir PostgreSQL 16'da çalıştırıldı; ayrıca V4 → V5 geçişi verisi olan veritabanında ve giriş/çıkış telefon boyutunda gerçek tarayıcıda denendi.
+- 22 Aralık 2026: `mvn test` **119 test, 0 atlanan** (Testcontainers dahil). Bulut aracı, sertifika doğrulamalı bağlantıyla PostgreSQL 18'e karşı da denendi.
+- Giriş: V4 → V5 geçişi verisi olan veritabanında ve giriş/çıkış telefon boyutunda gerçek tarayıcıda denendi.
 - Aşağıdakiler 18 Aralık 2026 tarihlidir:
 - `mvnw test`: **87 test, 0 atlanan** (Testcontainers integration testleri dahil, Windows + Docker Desktop üzerinde) (unit + web katmanı); Testcontainers integration testi Docker olmayan ortamda atlanır.
 - Uygulama gerçek PostgreSQL 16'ya karşı çalıştırıldı: Flyway migration + Hibernate şema doğrulaması başarılı; **79 uçtan uca API kontrolü** geçti; V1 → V2 → V3 migration'ları verisi olan veritabanında veri kaybı olmadan uygulandı (çift kayıt engelleme, çakışma, kronometre, net snapshot'ı, görev taşıma, silme kısıtları, doğrulama mesajları).
@@ -59,6 +61,7 @@ Kurulum bir kez yapıldıktan sonra (aşağıdaki **Kurulum** bölümü) komut y
 |---|---|
 | **`KPSS-Baslat.bat`** | Docker'ı ve veritabanını açar, arayüz değiştiyse derler, backend'i başlatır ve uygulamayı kendi penceresinde açar (http://localhost:8080). Pencere açık kaldıkça uygulama çalışır. |
 | **`KPSS-Sifre.bat`** | Giriş için kullanıcı adı ve şifre belirler; unutulan şifreyi yeniler. İlk açılıştan sonra bir kez çalıştırman gerekir. |
+| **`KPSS-Bulut.bat`** | Verileri bulut veritabanına (Neon) kopyalar, iki tarafı karşılaştırır ve uygulamayı buluta geçirir. Yerel veritabanı silinmez; aynı dosyayla geri dönülür. |
 | **`KPSS-Yedek-Klasoru.bat`** | Otomatik günlük yedeklerin yazılacağı klasörü seçer (Google Drive'ı kendisi bulur). Eski yedekleri yeni klasöre kopyalar. |
 | **`KPSS-Guncelle.bat`** | GitHub'daki son sürümü indirir (`git pull`), gelen commit'leri ve değişen dosyaları gösterir, istersen uygulamayı yeni haliyle yeniden başlatır. Commit edilmemiş yerel değişikliğin varsa hiçbir şeye dokunmaz. |
 
@@ -89,7 +92,7 @@ npm install
 npm run dev
 ```
 
-Veritabanı bağlantısı ortam değişkenleriyle değiştirilebilir: `DB_URL`, `DB_USER`, `DB_PASSWORD`.
+Veritabanı bağlantısı ortam değişkenleriyle değiştirilebilir: `DB_URL`, `DB_USER`, `DB_PASSWORD`. `CLOUD_DB_URL`, `CLOUD_DB_USER`, `CLOUD_DB_PASSWORD` tanımlıysa onların yerine bulut veritabanı kullanılır.
 
 ## Testler
 

@@ -8,9 +8,14 @@ spring:
       - optional:file:../.env[.properties]
       - optional:file:.env[.properties]
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/kpss}
-    username: ${DB_USER:kpss}
-    password: ${DB_PASSWORD:kpss}
+    # .env'de CLOUD_DB_* varsa bulut veritabanı, yoksa bu bilgisayardaki kullanılır (KPSS-Bulut.bat yazar/siler).
+    url: ${CLOUD_DB_URL:${DB_URL:jdbc:postgresql://localhost:5432/kpss}}
+    username: ${CLOUD_DB_USER:${DB_USER:kpss}}
+    password: ${CLOUD_DB_PASSWORD:${DB_PASSWORD:kpss}}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0            # iş yokken bağlantı tutma: ücretsiz bulut veritabanı uyuyabilsin
+      idle-timeout: 120000
   jpa:
     open-in-view: false          # Lazy loading'i controller'a sızdırmıyoruz; DTO'lar service içinde üretilir.
     hibernate:

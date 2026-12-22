@@ -51,6 +51,49 @@ function EnvYaz([string]$anahtar, [string]$deger) {
     [System.IO.File]::WriteAllLines($EnvDosyasi, [string[]]$satirlar, (New-Object System.Text.UTF8Encoding $false))
 }
 
+function EnvSil([string[]]$anahtarlar) {
+    if (-not (Test-Path $EnvDosyasi)) { return }
+    $satirlar = @(Get-Content $EnvDosyasi | Where-Object { ($_ -split '=', 2)[0].Trim() -notin $anahtarlar })
+    [System.IO.File]::WriteAllLines($EnvDosyasi, [string[]]$satirlar, (New-Object System.Text.UTF8Encoding $false))
+}
+
+# Bulut veritabanı: .env'de CLOUD_DB_URL varsa uygulama onu kullanır, yoksa bu bilgisayardaki Docker veritabanını.
+$BulutAnahtarlari = 'CLOUD_DB_URL', 'CLOUD_DB_USER', 'CLOUD_DB_PASSWORD'
+function BulutSunucusu {
+    if ((EnvOku)['CLOUD_DB_URL'] -match '//([^:/?]+)') { return $Matches[1] }
+    return $null
+}
+
+# Buluta ağdan ulaşılabiliyor mu? Bazı yurt/okul ağları veritabanı kapısını (5432) kapatır.
+function BulutaUlasiliyorMu([string]$sunucu) {
+    $istemci = New-Object System.Net.Sockets.TcpClient
+    try { return $istemci.ConnectAsync($sunucu, 5432).Wait(10000) }
+    catch { return $false }
+    finally { $istemci.Dispose() }
+}
+
+# Neon'un verdiği adresi (postgresql://kullanici:sifre@sunucu/veritabani?...) uygulamanın beklediği üç parçaya ayırır.
+#  * "-pooler" kaldırılır: tablo kurulumu (Flyway) doğrudan bağlantı ister.
+#  * verify-full: bağlantı şifrelenir VE karşıdakinin gerçekten o sunucu olduğu sertifikayla doğrulanır.
+function BulutAdresiniCoz([string]$metin) {
+    if ($metin -notmatch 'postgres(?:ql)?://([^:/@\s]+):([^@\s]+)@([^:/?\s]+)(?::\d+)?/([^?\s''"]+)') { return $null }
+    $kullanici, $sifre, $sunucu, $veritabani = $Matches[1], $Matches[2], $Matches[3], $Matches[4]
+    if ($sifre -match '^\*+$') { return $null }   # adres, şifre gizliyken kopyalanmış
+    $sunucu = $sunucu -replace '^([^.]+)-pooler\.', '$1.'
+    return @{
+        Sunucu    = $sunucu
+        Url       = "jdbc:postgresql://${sunucu}:5432/${veritabani}?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory"
+        Kullanici = [Uri]::UnescapeDataString($kullanici)
+        Sifre     = [Uri]::UnescapeDataString($sifre)
+    }
+}
+
+# Yazılan karakterler ekranda görünmez.
+function GizliOku([string]$soru) {
+    $gizli = Read-Host $soru -AsSecureString
+    return (New-Object System.Net.NetworkCredential('', $gizli)).Password
+}
+
 # Kriptografik rastgele, yalnızca harf ve rakam (SQL ve URL içinde kaçış gerektirmesin diye).
 function YeniSifre([int]$uzunluk = 32) {
     $harfler = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'.ToCharArray()
@@ -72,10 +115,10 @@ function PortSureci {
     return (Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess
 }
 
-# Bizim backend süreçlerimiz (java). KPSS-Sifre'nin kısa süreli kayıt süreci sayılmaz.
+# Bizim backend süreçlerimiz (java). KPSS-Sifre ve KPSS-Bulut'un kısa süreli süreçleri (port 0) sayılmaz.
 function KpssSurecleri {
     return @(Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -like '*KpssPrepApplication*' -and $_.CommandLine -notlike '*app.auth.setup*' } |
+        Where-Object { $_.CommandLine -like '*KpssPrepApplication*' -and $_.CommandLine -notlike '*server.port=0*' } |
         ForEach-Object { $_.ProcessId })
 }
 
