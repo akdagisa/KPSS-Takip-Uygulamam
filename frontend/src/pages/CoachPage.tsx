@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Bot, Database, Loader2, RotateCcw, Send, User } from 'lucide-react'
 import { api } from '../api/client'
 import type { ChatTurn, CoachReply } from '../api/types'
+import { COACH_STORAGE_KEY } from '../lib/coachStorage'
 import { useAsync } from '../lib/hooks'
 import { Button, Card, cx, ErrorBanner, PageHeader } from '../components/ui'
 import { AiSetupNotice } from '../components/AiSetupNotice'
@@ -15,10 +16,9 @@ const SUGGESTIONS = [
   'Geçen haftamı değerlendirir misin?',
   'Önümüzdeki günlerde önemli bir tarih var mı?',
 ]
-const STORAGE_KEY = 'kpss-coach-chat'
 
 function loadTurns(): Turn[] {
-  try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]') } catch { return [] }
+  try { return JSON.parse(sessionStorage.getItem(COACH_STORAGE_KEY) ?? '[]') } catch { return [] }
 }
 
 export default function CoachPage() {
@@ -31,7 +31,7 @@ export default function CoachPage() {
   const ready = status.data?.reachable && status.data?.modelAvailable
 
   useEffect(() => {
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(turns)) } catch { /* yok say */ }
+    try { sessionStorage.setItem(COACH_STORAGE_KEY, JSON.stringify(turns)) } catch { /* yok say */ }
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [turns, busy])
 

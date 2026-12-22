@@ -120,6 +120,12 @@ Tümü `/api` altında, JSON. Hatalar RFC 7807 `ProblemDetail` formatında.
 | GET | `/auth/status` | Giriş yapılmış mı, şifre belirlenmiş mi (girişsiz açık) — V5 |
 | POST | `/auth/login` | Giriş; yanlışta 401, 5 yanlıştan sonra 429 (girişsiz açık) — V5 |
 | POST | `/auth/logout`, `/auth/logout-all` | Bu cihazdan / tüm cihazlardan çıkış — V5 |
+| POST | `/auth/register` | `{ code, username, password }` — davet koduyla hesap açar (girişsiz açık, geçerli kod ister) — V6 |
+| POST | `/auth/reset-password` | `{ code, password }` — yenileme koduyla yeni şifre (girişsiz açık, geçerli kod ister) — V6 |
+| POST | `/auth/change-password` | Kendi şifresini değiştirir; diğer cihazlardaki oturumları kapatır — V6 |
+| GET | `/users` | Hesap listesi (yalnızca sahip, diğerlerine 403) — V6 |
+| POST | `/users/invites`, `/users/{id}/reset-code` | 48 saat geçerli, tek kullanımlık kod üretir (yalnızca sahip) — V6 |
+| DELETE | `/users/{id}` | Hesabı ve bütün kayıtlarını siler (yalnızca sahip) — V6 |
 
 ## 4. Frontend Sayfa Yapısı
 

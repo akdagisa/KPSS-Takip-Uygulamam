@@ -264,6 +264,22 @@ Kişisel bir projede bile karşılaştığımız gerçek açıklar:
 
 **Kendin dene:** Giriş yaptıktan sonra F12 > Application > Cookies bölümünde `KPSS_OTURUM` çerezini bul ve sil. Sayfayı yenileyince giriş ekranı gelir: sunucu seni yalnızca o anahtardan tanıyordu.
 
+### Birden fazla hesap: herkes neden yalnızca kendi kaydını görür?
+
+**Ne?** Kayıtların tutulduğu ana tablolarda bir `user_id` sütunu var: "bu satır kimin?". Konu gibi alt kayıtlar da bağlı oldukları ders üzerinden bir kullanıcıya aittir. Sunucu giriş yapanı oturumdan tanır (`CurrentUserProvider`) ve kayıtları o kullanıcıya göre süzer.
+
+**Neden id'yi tarayıcı göndermiyor?** Gönderseydi biri isteğe başkasının numarasını yazabilirdi. Başkasının kaydı istenirse yanıt "yasak" değil **404**'tür: kaydın var olduğu bile söylenmez.
+
+**Davet kodunun yolculuğu**
+1. Sahip Ayarlar > Kullanıcılar > *Davet oluştur*'a basar. `AccountCodes` rastgele 16 karakter üretir.
+2. Veritabanına kodun kendisi değil **SHA-256 özeti** yazılır. Kod bu yüzden yalnızca bir kez gösterilebilir.
+3. Arkadaş kodu, kullanıcı adını ve şifresini girer. Kod **tek SQL komutuyla** hem kontrol edilir hem silinir (`delete ... returning`). Aynı anda gelen iki istekten yalnızca biri başarılı olur.
+4. Hesap, ayarlar ve hazır sözler aynı **transaction** içinde oluşur. Kullanıcı adı doluysa hepsi geri alınır, kod da harcanmamış olur.
+
+**Şifre BCrypt, kod SHA-256: neden farklı?** Şifreyi insan seçer, tahmin edilebilir; bu yüzden özeti bilerek yavaştır. Kod tamamen rastgeledir, tahmin edilemez; hızlı özet yeterlidir.
+
+**Projede nerede?** `AccountService`, `AccountCodes`, `UserController`, `V6__accounts.sql`, `UsersCard.tsx`. En önemli test: `MultiUserIntegrationTest.friendSeesNothingOfTheOwner_onAnyReadEndpoint`. Bütün okuma adreslerini kendisi bulur, ikinci kullanıcıyla dener ve ilk kullanıcının hiçbir kaydının görünmediğini doğrular.
+
 ### Veriyi buluta taşımak: neden kopyala-yapıştır değil?
 
 **Ne?** `KPSS-Bulut.bat`, bilgisayarındaki veritabanını internetteki bir PostgreSQL'e kopyalar. Uygulama aynı kalır; yalnızca bağlandığı adres değişir.

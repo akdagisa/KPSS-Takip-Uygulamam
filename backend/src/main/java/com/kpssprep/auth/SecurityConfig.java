@@ -18,7 +18,8 @@ import org.springframework.security.web.context.SecurityContextRepository;
 /**
  * Kapı görevlisi: her istek controller'a varmadan önce buradan geçer.
  *
- * <p>Kural tersine kurulu: /api altındaki HER adres kapalı, yalnızca giriş için gereken ikisi açık.
+ * <p>Kural tersine kurulu: /api altındaki HER adres kapalı, yalnızca giriş, davetle kayıt ve şifre yenileme açık
+ * (son ikisi geçerli bir kod ister).
  * Böylece ileride eklenen bir adres unutulsa bile kendiliğinden korunur. /api dışındakiler (HTML, JS, simgeler)
  * açıktır; giriş ekranının kendisi de bu dosyalardan gelir ve içlerinde kişisel veri yoktur.
  */
@@ -29,7 +30,8 @@ public class SecurityConfig {
     SecurityFilterChain api(HttpSecurity http, SecurityContextRepository contexts, ObjectMapper json) throws Exception {
         return http
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/api/auth/status", "/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/status", "/api/auth/login",
+                                "/api/auth/register", "/api/auth/reset-password").permitAll()
                         .requestMatchers("/api", "/api/**").authenticated()
                         .anyRequest().permitAll())
                 .securityContext(c -> c.securityContextRepository(contexts))

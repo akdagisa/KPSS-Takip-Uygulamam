@@ -86,7 +86,7 @@ export function BackupCard() {
           <a href="/api/export/backup" download onClick={demoBlock} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 font-medium text-white hover:bg-blue-700">
             <Download size={15} /> Tam yedeği indir (JSON)
           </a>
-          <p className="mt-1.5 text-xs text-slate-500">Tüm verilerin tek dosyada. Uygulama açıkken her gün otomatik bir yedek de <code>backups/</code> klasörüne yazılır (son 14 gün).</p>
+          <p className="mt-1.5 text-xs text-slate-500">Tüm verilerin tek dosyada. Arada bir indirip sakla.</p>
         </div>
 
         <div>

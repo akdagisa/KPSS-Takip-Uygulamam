@@ -44,9 +44,11 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Giriş — kullanıcı adı + şifre, 30 gün hatırlama, deneme sınırı, tüm cihazlardan çıkış (Flyway V5) | ✅ Tamamlandı ve test edildi |
 | Bulut veritabanına geçiş aracı — yedekle, kopyala, karşılaştır; doğrulanmış şifreli bağlantı | ✅ Araç test edildi (gerçek bulut hesabıyla henüz çalıştırılmadı) |
 | Sunucu paketi (Docker) — internetten, telefonla kullanım için: [docs/04-sunucu-kurulumu.md](docs/04-sunucu-kurulumu.md) | ✅ Paket yerelde test edildi (henüz yayınlanmadı) |
+| Birden fazla hesap — davet koduyla kayıt, şifre değiştirme ve yenileme kodu, hesap silme (Flyway V6) | ✅ Tamamlandı ve test edildi (henüz yayına alınmadı) |
 | Phase 5 — Test genişletme | ⏳ |
 
 **Neler doğrulandı?**
+- 22 Aralık 2026, birden fazla hesap: `mvn test` **132 test, 0 atlanan**. V5 → V6 geçişi verisi olan veritabanında denendi: kayıtlar ve açık oturum korundu. Davet, kayıt, şifre yenileme ve hesap silme gerçek tarayıcıda (bilgisayar ve telefon boyutu) denendi.
 - 22 Aralık 2026: `mvn test` **121 test, 0 atlanan** (Testcontainers dahil). Sunucu paketi 0,1 işlemci ve 512 MB sınırıyla, telefon boyutunda gerçek tarayıcıda denendi (en yüksek bellek 228 MB). Bulut aracı, sertifika doğrulamalı bağlantıyla PostgreSQL 18'e karşı da denendi.
 - Giriş: V4 → V5 geçişi verisi olan veritabanında ve giriş/çıkış telefon boyutunda gerçek tarayıcıda denendi.
 - Aşağıdakiler 18 Aralık 2026 tarihlidir:
@@ -61,7 +63,7 @@ Kurulum bir kez yapıldıktan sonra (aşağıdaki **Kurulum** bölümü) komut y
 | Dosya | Ne yapar |
 |---|---|
 | **`KPSS-Baslat.bat`** | Docker'ı ve veritabanını açar, arayüz değiştiyse derler, backend'i başlatır ve uygulamayı kendi penceresinde açar (http://localhost:8080). Pencere açık kaldıkça uygulama çalışır. |
-| **`KPSS-Sifre.bat`** | Giriş için kullanıcı adı ve şifre belirler; unutulan şifreyi yeniler. İlk açılıştan sonra bir kez çalıştırman gerekir. |
+| **`KPSS-Sifre.bat`** | Senin (uygulama sahibinin) kullanıcı adını ve şifreni belirler; unutulan şifreyi yeniler. İlk açılıştan sonra bir kez çalıştırman gerekir. |
 | **`KPSS-Bulut.bat`** | Verileri bulut veritabanına (Neon) kopyalar, iki tarafı karşılaştırır ve uygulamayı buluta geçirir. Yerel veritabanı silinmez; aynı dosyayla geri dönülür. |
 | **`KPSS-Yedek-Klasoru.bat`** | Otomatik günlük yedeklerin yazılacağı klasörü seçer (Google Drive'ı kendisi bulur). Eski yedekleri yeni klasöre kopyalar. |
 | **`KPSS-Guncelle.bat`** | GitHub'daki son sürümü indirir (`git pull`), gelen commit'leri ve değişen dosyaları gösterir, istersen uygulamayı yeni haliyle yeniden başlatır. Commit edilmemiş yerel değişikliğin varsa hiçbir şeye dokunmaz. |
@@ -143,6 +145,7 @@ Tüm endpoint listesi: [docs/02-system-design.md#3-api-endpoint-listesi-mvp](doc
 - **Yedekleme:** Ayarlar > Veri ve yedekleme. Tam yedek (JSON) indirilir; geri yükleme önce dosyayı doğrular, mevcut veriyi otomatik yedekler ve tek transaction'da çalışır (hata olursa hiçbir şey değişmez). Gidiş-dönüş testi (dışa aktar → boş veritabanına yükle → tekrar dışa aktar) birebir aynı sonuç verir. Uygulama açıkken her gün 22:00'de `backend/backups/` klasörüne otomatik yedek alınır (son 14 gün, `BACKUP_DIR` ile değiştirilebilir).
 - **CSV:** Türkçe Excel uyumlu (`;`, UTF-8, ondalık virgül); `=`, `+`, `-`, `@` ile başlayan metinler formül olarak çalışmasın diye etkisizleştirilir (CSV injection koruması).
 - **Aralıklı tekrar:** 1 gün → 1 hafta → 1 ay → 3 ay; "Zor" döngüyü sıfırlar. Her tekrar `topic_review` tablosunda saklanır.
+- **Birden fazla hesap:** Açık üyelik yoktur; sahip (ilk hesap) Ayarlar'dan tek kullanımlık davet kodu üretir. Herkes yalnızca kendi kayıtlarını görür; `MultiUserIntegrationTest` bütün okuma adreslerini tarayıp bunu doğrular. Günlük otomatik yedek yalnızca sahibin kayıtlarını içerir.
 - **Giriş:** `/api` altındaki her adres varsayılan olarak kapalıdır. Şifrenin yalnızca BCrypt özeti saklanır; oturumlar veritabanındadır. Ayrıntı: [öğrenme rehberi §10](docs/ogrenme/README.md#giriş-sistemi-nasıl-çalışıyor).
 
 ## Bilinen sınırlamalar / sonraki adımlar

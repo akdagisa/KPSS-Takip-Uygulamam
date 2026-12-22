@@ -3,7 +3,7 @@ import type {
   StudyType, Subject, Task, TaskInput, TaskStatus, Topic, TopicInput, TopicReview, WeakTopicReport,
   CalendarEvent, CalendarEventInput, Milestone, PeriodReport, UpcomingItem,
   AiStatus, ChatTurn, CoachReply, SessionDraft,
-  DailyQuote, Quote, QuoteCategory, CurriculumApplyResult, CurriculumPreview, AutoBackupStatus, AuthStatus,
+  DailyQuote, Quote, QuoteCategory, CurriculumApplyResult, CurriculumPreview, AutoBackupStatus, AuthStatus, IssuedCode, UserSummary,
 } from './types'
 
 /** Backend'in döndürdüğü RFC 7807 ProblemDetail'i taşıyan hata. */
@@ -56,6 +56,14 @@ export const api = {
   login: (username: string, password: string) => post<AuthStatus>('/auth/login', { username, password }),
   logout: () => post<void>('/auth/logout', {}),
   logoutAll: () => post<void>('/auth/logout-all', {}),
+  register: (code: string, username: string, password: string) => post<AuthStatus>('/auth/register', { code, username, password }),
+  resetPassword: (code: string, password: string) => post<AuthStatus>('/auth/reset-password', { code, password }),
+  changePassword: (currentPassword: string, newPassword: string) => post<void>('/auth/change-password', { currentPassword, newPassword }),
+
+  users: () => get<UserSummary[]>('/users'),
+  createInvite: () => post<IssuedCode>('/users/invites', {}),
+  createResetCode: (id: number) => post<IssuedCode>(`/users/${id}/reset-code`, {}),
+  deleteUser: (id: number) => del(`/users/${id}`),
 
   dashboard: () => get<Dashboard>('/dashboard'),
 

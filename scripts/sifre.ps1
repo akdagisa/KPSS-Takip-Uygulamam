@@ -1,4 +1,4 @@
-﻿# KPSS Takip — giriş bilgilerini (kullanıcı adı ve şifre) belirler ya da unutulan şifreyi yeniler.
+﻿# KPSS Takip — uygulama sahibinin giriş bilgilerini (kullanıcı adı ve şifre) belirler ya da unutulan şifreyi yeniler.
 # KPSS-Sifre.bat'a çift tıklayınca çalışır. Şifre hiçbir dosyaya yazılmaz; veritabanına yalnızca özeti (BCrypt) girer.
 . (Join-Path $PSScriptRoot 'ortak.ps1')
 $Host.UI.RawUI.WindowTitle = 'KPSS Takip — Şifre belirle'
@@ -47,6 +47,6 @@ try {
     Remove-Item Env:KPSS_KULLANICI, Env:KPSS_SIFRE_B64
 }
 if ($kod -ne 0) { Dur 'Giriş bilgileri kaydedilemedi. Yukarıdaki mesaj nedenini gösterir.' }
-Tamam 'Kaydedildi. Daha önce giriş yapılmış tüm cihazlardan çıkıldı.'
+Tamam 'Kaydedildi. Senin hesabınla giriş yapılmış tüm cihazlardan çıkıldı.'
 Bilgi 'Artık uygulamada bu bilgilerle giriş yapabilirsin.'
 Read-Host "`nKapatmak için Enter'a bas"

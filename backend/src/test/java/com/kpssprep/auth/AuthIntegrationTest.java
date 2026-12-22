@@ -38,7 +38,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AuthIntegrationTest {
 
     static final String PASSWORD = "çok-uzun-şifre-1";
-    static final Set<String> OPEN = Set.of("/api/auth/status", "/api/auth/login");
+    static final Set<String> OPEN = Set.of("/api/auth/status", "/api/auth/login",
+            "/api/auth/register", "/api/auth/reset-password");
 
     @Container
     @ServiceConnection

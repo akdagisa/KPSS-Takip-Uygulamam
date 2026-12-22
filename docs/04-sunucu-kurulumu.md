@@ -29,6 +29,14 @@ Uygulama standart bir **Docker paketi** olarak hazırlanır (`Dockerfile`). Pake
 - **Koçum ve Hızlı kayıt** sunucuda kapalıdır; Ollama bilgisayarında çalışır.
 - **Otomatik günlük yedek** sunucuda kapalıdır. Yedeği, bilgisayarındaki uygulama açıldığında alır.
 
+## Arkadaşına hesap açmak
+
+1. Ayarlar > **Kullanıcılar** > **Davet oluştur**'a bas ve kodu kopyala.
+2. Uygulamanın internet adresini ve kodu arkadaşına gönder. Kod 48 saat geçerlidir ve bir kez kullanılır.
+3. Arkadaşın giriş ekranında **Davet kodum var** yazısına dokunup kendi kullanıcı adını ve şifresini belirler.
+
+Şifresini unutursa aynı karttaki **Yenileme kodu** ile yeni bir kod gönderirsin.
+
 ## Başka bir sunucuya geçmek
 
 Veriler Neon'da kaldığı için taşınmaz. Yeni firmada aynı `Dockerfile` ve aynı üç değişkenle kurulum yapılır. Uygulamanın adresi değişir; telefonda yeniden giriş yapmak ve ana ekran simgesini yeniden eklemek gerekir.

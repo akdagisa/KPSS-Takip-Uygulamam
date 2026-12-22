@@ -63,6 +63,11 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, "Geçersiz işlem", ex.getMessage());
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    ProblemDetail handleForbidden(ForbiddenException ex) {
+        return problem(HttpStatus.FORBIDDEN, "Yetki yok", ex.getMessage());
+    }
+
     @ExceptionHandler(ServiceUnavailableException.class)
     ProblemDetail handleUnavailable(ServiceUnavailableException ex) {
         return problem(HttpStatus.SERVICE_UNAVAILABLE, "Servis kullanılamıyor", ex.getMessage());

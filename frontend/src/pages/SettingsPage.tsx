@@ -6,11 +6,14 @@ import { THEME_LABEL, useAsync, useTheme, type ThemeMode } from '../lib/hooks'
 import { AccountCard } from '../components/AccountCard'
 import { BackupCard } from '../components/BackupCard'
 import { QuotesCard } from '../components/QuotesCard'
+import { UsersCard } from '../components/UsersCard'
+import { IS_DEMO } from '../lib/demo'
 import { Button, Card, cx, ErrorBanner, Field, Loading, Modal, numOrNull, PageHeader } from '../components/ui'
 
 export default function SettingsPage() {
   const settings = useAsync(api.settings)
   const types = useAsync(api.examTypes)
+  const auth = useAsync(() => (IS_DEMO ? Promise.resolve(undefined) : api.authStatus()))
   const { mode, setMode } = useTheme()
   const [form, setForm] = useState({ year: '', hours: '', timezone: '' })
   const [saved, setSaved] = useState(false)
@@ -57,7 +60,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Ayarlar" />
-      <ErrorBanner message={error ?? settings.error} />
+      <ErrorBanner message={error ?? settings.error ?? auth.error} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="Hedefler">
           <form onSubmit={save} className="flex flex-col gap-4">
@@ -110,7 +113,8 @@ export default function SettingsPage() {
             </div>
             <p className="mt-2 text-xs text-slate-500">Yumuşak: göz yormayan gri-mavi tonlar (varsayılan).</p>
           </Card>
-          <AccountCard />
+          {auth.data?.authenticated && <AccountCard status={auth.data} />}
+          {auth.data?.owner && <UsersCard />}
           <BackupCard />
         </div>
         <div className="lg:col-span-2">

@@ -364,4 +364,10 @@ export interface AutoBackupStatus {
 }
 
 /** configured=false: henüz şifre belirlenmemiş. */
-export interface AuthStatus { authenticated: boolean; configured: boolean; username: string | null }
+/** owner: uygulamanın sahibi (kullanıcıları yönetebilen tek hesap). */
+export interface AuthStatus { authenticated: boolean; configured: boolean; username: string | null; owner: boolean }
+
+export interface UserSummary { id: number; username: string; createdAt: string; owner: boolean }
+
+/** Davet veya şifre yenileme kodu: yalnızca oluşturulduğunda bir kez gösterilir. */
+export interface IssuedCode { code: string; expiresAt: string }
