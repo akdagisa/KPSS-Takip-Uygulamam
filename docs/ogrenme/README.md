@@ -411,6 +411,12 @@ Bu projede **gerçekten** yaşadığımız hatalar. Her biri genel bir derse iş
 - **Çözüm:** `9999-12-31` sabiti.
 - **Ders:** Dil ile veritabanının sınırları farklıdır.
 
+### 14.8 Güncellemeden sonra uygulama açılmadı: "Port 8080 was already in use"
+- **Belirti:** Giriş özelliği geldikten sonra `KPSS-Baslat` uygulamayı açamadı.
+- **Neden:** Betik "uygulama açık mı?" sorusunu yeni eklenen `/api/auth/status` adresine sormaya başladı. Arka planda açık kalan **eski sürüm** bu adresi tanımadığı için 404 döndü. Betik bunu "kapalı" sandı ve ikinci kopyayı aynı porta açmaya çalıştı. Bir portu aynı anda tek program dinleyebilir.
+- **Çözüm:** "Cevap vermedi" ile "çalışmıyor" ayrıldı: `UygulamaDurumu` (`scripts/ortak.ps1`) artık portu kimin tuttuğuna da bakıyor ve eski kopyayı kapatıp güncelini açıyor.
+- **Ders:** Güncelleme sırasında eski ve yeni sürüm kısa süre yan yana yaşar. Yeni kod, eski sürümle karşılaşabileceğini hesaba katmalı.
+
 ---
 
 ## 15. Kendini test et

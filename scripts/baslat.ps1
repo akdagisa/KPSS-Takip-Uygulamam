@@ -8,13 +8,30 @@ Write-Host "KPSS 2028 Hazırlık Merkezi başlatılıyor..." -ForegroundColor Ma
 
 # 1) Zaten çalışıyorsa ikinci bir kopya açmaya gerek yok (8080 portu dolu olurdu).
 Adim 1 'Uygulama zaten açık mı?'
-if (UygulamaAcikMi) {
-    Tamam 'Zaten çalışıyor, pencere açılıyor.'
-    TarayicidaAc
-    Start-Sleep -Seconds 2
-    exit 0
+$durum = UygulamaDurumu
+if ($durum -eq 'aciliyor') {
+    Bilgi 'Uygulama şu an başka bir pencerede açılıyor, hazır olmasını bekliyorum...'
+    for ($i = 0; $i -lt 60 -and $durum -eq 'aciliyor'; $i++) { Start-Sleep -Seconds 1; $durum = UygulamaDurumu }
 }
-Bilgi 'Kapalı, başlatıyorum.'
+switch ($durum) {
+    'acik' {
+        Tamam 'Zaten çalışıyor, pencere açılıyor.'
+        TarayicidaAc
+        Start-Sleep -Seconds 2
+        exit 0
+    }
+    'baska' {
+        $ad = (Get-Process -Id (PortSureci) -ErrorAction SilentlyContinue).ProcessName
+        Dur "8080 portunu başka bir program kullanıyor: $ad. O programı kapatıp KPSS-Baslat'ı tekrar çalıştır."
+    }
+    'kapali' { Bilgi 'Kapalı, başlatıyorum.' }
+    default {   # eski ya da hâlâ açılamamış
+        Uyari 'Eski ya da takılı kalmış bir kopya açık. Kapatıp güncel halini başlatıyorum (verilerin veritabanında, kaybolmaz).'
+        UygulamayiDurdur
+        if (PortSureci) { Dur 'Eski kopya kapatılamadı. Bilgisayarı yeniden başlatıp tekrar dene.' }
+        Tamam 'Eski kopya kapatıldı.'
+    }
+}
 
 # 2) Veritabanı Docker içinde çalışır. Docker Desktop kapalıysa açıp hazır olmasını bekleriz.
 Adim 2 'Docker ve veritabanı'

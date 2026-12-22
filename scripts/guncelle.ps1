@@ -51,17 +51,11 @@ if ($degisen | Where-Object { $_ -like 'frontend/package*.json' }) {
 
 # 5) Çalışan program diskteki yeni kodu görmez; yeni hali için yeniden başlatmak gerekir.
 Adim 5 'Uygulama'
-if (UygulamaAcikMi) {
+if ((UygulamaDurumu) -in 'acik', 'eski', 'aciliyor') {
     $cevap = Read-Host '    Uygulama şu an açık. Yeni haliyle yeniden başlatayım mı? (E/H)'
-    if ($cevap -notmatch '^[EeYy]') { Bilgi 'Tamam, sonra KPSS-Baslat ile açtığında yeni hali gelir.'; Read-Host "`nKapatmak için Enter'a bas"; exit 0 }
-    # 8080 portunu dinleyen süreç = bizim backend (java). Onu durdururuz; KPSS-Baslat penceresi de kendiliğinden kapanır.
-    $pid8080 = (Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess
-    if ($pid8080) {
-        New-Item -ItemType File -Force $Isaret | Out-Null   # eski pencereye: 'bu bir hata değil, güncelleme'
-        Stop-Process -Id $pid8080 -Force
-        Bilgi "Eski sürüm durduruldu (süreç $pid8080)."
-        Start-Sleep -Seconds 2
-    }
+    if ($cevap -notmatch '^[EeYy]') { Bilgi 'Tamam. Yeni hali için açık olan KPSS Takip penceresini kapatıp KPSS-Baslat ile aç.'; Read-Host "`nKapatmak için Enter'a bas"; exit 0 }
+    UygulamayiDurdur   # KPSS-Baslat penceresi de kendiliğinden kapanır
+    Bilgi 'Eski sürüm durduruldu.'
 } else {
     $cevap = Read-Host '    Uygulamayı şimdi açayım mı? (E/H)'
     if ($cevap -notmatch '^[EeYy]') { Read-Host "`nKapatmak için Enter'a bas"; exit 0 }

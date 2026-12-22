@@ -60,9 +60,58 @@ function YeniSifre([int]$uzunluk = 32) {
 }
 
 # Uygulama şu an açık mı? Backend'e küçük bir istek atıp cevap gelip gelmediğine bakar (bu adres girişsiz de açıktır).
+# 127.0.0.1: "localhost" Windows'ta önce IPv6'yı dener ve bazen saniyelerce bekletir.
+$KontrolUrl = 'http://127.0.0.1:8080'
 function UygulamaAcikMi {
-    try { Invoke-WebRequest "$AppUrl/api/auth/status" -UseBasicParsing -TimeoutSec 2 | Out-Null; return $true }
+    try { Invoke-WebRequest "$KontrolUrl/api/auth/status" -UseBasicParsing -TimeoutSec 3 | Out-Null; return $true }
     catch { return $false }
+}
+
+# 8080 portunu dinleyen sürecin numarası; kimse dinlemiyorsa $null.
+function PortSureci {
+    return (Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess
+}
+
+# Bizim backend süreçlerimiz (java). KPSS-Sifre'nin kısa süreli kayıt süreci sayılmaz.
+function KpssSurecleri {
+    return @(Get-CimInstance Win32_Process -Filter "Name = 'java.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -like '*KpssPrepApplication*' -and $_.CommandLine -notlike '*app.auth.setup*' } |
+        ForEach-Object { $_.ProcessId })
+}
+
+# Portu tutan program bizim uygulama mı? Süreç adından anlaşılmazsa her sürümde bulunan tanıtım dosyasına bakılır.
+function PortBizimMi($surec) {
+    if ((KpssSurecleri) -contains $surec) { return $true }
+    try { return (New-Object System.Net.WebClient).DownloadString("$KontrolUrl/manifest.webmanifest") -like '*KPSS Takip*' }
+    catch { return $false }
+}
+
+# acik     : güncel uygulama cevap veriyor
+# eski     : bizim uygulama portu tutuyor ama cevap veremiyor (güncellemeden önceki sürüm ya da takılmış)
+# aciliyor : başlatılmış, henüz hazır değil
+# baska    : portu başka bir program kullanıyor
+# kapali   : çalışan bir şey yok
+function UygulamaDurumu {
+    if (UygulamaAcikMi) { return 'acik' }
+    $surec = PortSureci
+    if ($surec) {
+        if (PortBizimMi $surec) { return 'eski' } else { return 'baska' }
+    }
+    if ((KpssSurecleri).Count -gt 0) { return 'aciliyor' }
+    return 'kapali'
+}
+
+# Yalnızca bizim uygulamayı durdurur. Kayıtlı veriler veritabanında olduğu için kaybolmaz.
+function UygulamayiDurdur {
+    $surecler = @(KpssSurecleri)
+    $surec = PortSureci
+    if ($surec -and (PortBizimMi $surec)) { $surecler += $surec }
+    if ($surecler.Count -eq 0) { return }
+    New-Item -ItemType File -Force $Isaret | Out-Null   # eski pencereye: 'bu bir hata değil', sessizce kapansın
+    $surecler | Select-Object -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
+    for ($i = 0; $i -lt 10 -and (PortSureci); $i++) { Start-Sleep -Seconds 1 }
+    Start-Sleep -Seconds 2   # eski pencere işareti görüp kapansın
+    Remove-Item $Isaret -Force -ErrorAction SilentlyContinue   # eski pencere yoksa işaret ortada kalmasın
 }
 
 # Uygulamayı ayrı bir pencerede açar. Chrome/Edge varsa "--app" ile: adres çubuğu olmayan, uygulama gibi bir pencere.
