@@ -47,7 +47,7 @@ export function BackupCard() {
     setDone(null)
     try {
       const data = JSON.parse(await file.text())
-      if (data?.app !== 'kpss-prep') throw new Error('Bu dosya bir KPSS Hazırlık yedeği değil.')
+      if (data?.app !== 'kpss-prep') throw new Error('Bu dosya bu uygulamanın yedeği değil.')
       const summary = Object.entries(SECTION_LABEL)
         .filter(([k]) => Array.isArray(data[k]))
         .map(([k, label]) => `${data[k].length} ${label}`)
