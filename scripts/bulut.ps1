@@ -1,7 +1,7 @@
-﻿# KPSS Takip — verileri bulut veritabanına (Neon) kopyalar ve uygulamayı buluta geçirir.
+﻿# Sınav Hazırlık Takip — verileri bulut veritabanına (Neon) kopyalar ve uygulamayı buluta geçirir.
 # KPSS-Bulut.bat'a çift tıklayınca çalışır. Bilgisayardaki veritabanı SİLİNMEZ; istenirse aynı dosyayla geri dönülür.
 . (Join-Path $PSScriptRoot 'ortak.ps1')
-$Host.UI.RawUI.WindowTitle = 'KPSS Takip — Bulut veritabanı'
+$Host.UI.RawUI.WindowTitle = 'Sınav Hazırlık Takip — Bulut veritabanı'
 
 # Zaten buluttaysa: geri dönme seçeneği.
 if (BulutSunucusu) {

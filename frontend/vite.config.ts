@@ -11,11 +11,13 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 const demoHtml = {
   name: 'demo-html',
   transformIndexHtml: (html: string) => html
-    .replace('<title>KPSS 2028 Hazırlık</title>', '<title>KPSS 2028 Hazırlık — Demo</title>\n    <meta name="claude:search" content="KPSS hazırlığını takip eden kişisel bir web uygulamasının tıklanabilir demosu. Dashboard, ders ve konu takibi, haftalık çalışma planı, kronometre, deneme netleri, eksik konu analizi, takvim, haftalık/aylık raporlar ve yerel yapay zekâ koçu içerir. Örnek verilerle çalışır, salt okunurdur." />'),
+    .replace('<title>Sınav Hazırlık Takip</title>', '<title>Sınav Hazırlık Takip — Demo</title>\n    <meta name="claude:search" content="Sınav hazırlığını takip eden kişisel bir web uygulamasının tıklanabilir demosu. Dashboard, ders ve konu takibi, haftalık çalışma planı, kronometre, deneme netleri, eksik konu analizi, takvim, haftalık/aylık raporlar ve yerel yapay zekâ koçu içerir. Örnek verilerle çalışır, salt okunurdur." />'),
 }
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), ...(mode === 'demo' ? [viteSingleFile(), demoHtml] : [])],
+  // Demo, GitHub Pages'te alt klasörde (/repo-adı/) durur: simge yolları göreli olmalı.
+  base: mode === 'demo' ? './' : '/',
   define: mode === 'demo' ? { 'import.meta.env.VITE_DEMO': JSON.stringify('1') } : {},
   build: mode === 'demo' ? { outDir: 'dist-demo', target: 'es2022' }
     : mode === 'app' ? { outDir: '../backend/src/main/resources/static', emptyOutDir: true, target: 'es2022' }

@@ -314,7 +314,7 @@ public class BackupService {
     /** Hiçbir şey silinmeden ÖNCE dosyanın kendi içinde tutarlı olduğu kontrol edilir. */
     static void validate(BackupFile f) {
         if (f == null || !BackupFile.APP.equals(f.app())) {
-            throw new BusinessRuleException("Bu dosya bir KPSS Hazırlık yedeği değil.");
+            throw new BusinessRuleException("Bu dosya bu uygulamanın yedeği değil.");
         }
         if (f.formatVersion() < BackupFile.OLDEST_SUPPORTED_VERSION || f.formatVersion() > BackupFile.FORMAT_VERSION) {
             throw new BusinessRuleException("Desteklenmeyen yedek sürümü: " + f.formatVersion());

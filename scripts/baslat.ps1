@@ -1,10 +1,10 @@
-﻿# KPSS Takip — uygulamayı başlatır. KPSS-Baslat.bat'a çift tıklayınca çalışır.
+﻿# Sınav Hazırlık Takip — uygulamayı başlatır. KPSS-Baslat.bat'a çift tıklayınca çalışır.
 # Sırayla: (1) zaten açık mı? (2) Docker + veritabanı (3) arayüz derlemesi (4) yapay zekâ kontrolü (5) backend.
 . (Join-Path $PSScriptRoot 'ortak.ps1')
-$Host.UI.RawUI.WindowTitle = 'KPSS Takip'
+$Host.UI.RawUI.WindowTitle = 'Sınav Hazırlık Takip'
 Set-Location $Root
 
-Write-Host "KPSS 2028 Hazırlık Merkezi başlatılıyor..." -ForegroundColor Magenta
+Write-Host "Sınav Hazırlık Takip başlatılıyor..." -ForegroundColor Magenta
 
 # 1) Zaten çalışıyorsa ikinci bir kopya açmaya gerek yok (8080 portu dolu olurdu).
 Adim 1 'Uygulama zaten açık mı?'

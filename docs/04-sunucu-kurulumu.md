@@ -9,7 +9,7 @@ Uygulama standart bir **Docker paketi** olarak hazırlanır (`Dockerfile`). Pake
 ## Render'da kurulum (bir kez)
 
 1. [dashboard.render.com](https://dashboard.render.com) adresinde hesap aç.
-2. **New > Web Service** seç, **Public Git Repository** bölümüne `https://github.com/akdagisa/KPSS-Takip-Uygulamam` yaz, **Connect**'e bas.
+2. **New > Web Service** seç, **Public Git Repository** bölümüne `https://github.com/akdagisa/exam-prep-tracker` yaz, **Connect**'e bas.
 3. Alanları doldur:
 
    | Alan | Değer |

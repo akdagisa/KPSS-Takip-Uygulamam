@@ -1,7 +1,7 @@
-﻿# KPSS Takip — uygulama sahibinin giriş bilgilerini (kullanıcı adı ve şifre) belirler ya da unutulan şifreyi yeniler.
+﻿# Sınav Hazırlık Takip — uygulama sahibinin giriş bilgilerini (kullanıcı adı ve şifre) belirler ya da unutulan şifreyi yeniler.
 # KPSS-Sifre.bat'a çift tıklayınca çalışır. Şifre hiçbir dosyaya yazılmaz; veritabanına yalnızca özeti (BCrypt) girer.
 . (Join-Path $PSScriptRoot 'ortak.ps1')
-$Host.UI.RawUI.WindowTitle = 'KPSS Takip — Şifre belirle'
+$Host.UI.RawUI.WindowTitle = 'Sınav Hazırlık Takip — Şifre belirle'
 
 Write-Host "Giriş bilgileri belirleniyor..." -ForegroundColor Magenta
 

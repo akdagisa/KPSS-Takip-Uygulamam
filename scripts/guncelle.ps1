@@ -1,10 +1,10 @@
-﻿# KPSS Takip — GitHub'daki son sürümü indirir, ne değiştiğini gösterir, gerekirse uygulamayı yeniden başlatır.
+﻿# Sınav Hazırlık Takip — GitHub'daki son sürümü indirir, ne değiştiğini gösterir, gerekirse uygulamayı yeniden başlatır.
 # KPSS-Guncelle.bat'a çift tıklayınca çalışır.
 . (Join-Path $PSScriptRoot 'ortak.ps1')
-$Host.UI.RawUI.WindowTitle = 'KPSS Takip — Güncelleme'
+$Host.UI.RawUI.WindowTitle = 'Sınav Hazırlık Takip — Güncelleme'
 Set-Location $Root
 
-Write-Host "KPSS Takip güncelleniyor..." -ForegroundColor Magenta
+Write-Host "Sınav Hazırlık Takip güncelleniyor..." -ForegroundColor Magenta
 
 # 1) Senin elle yaptığın, henüz commit etmediğin değişiklik varsa dokunmayız; üzerine yazılmasın.
 Adim 1 'Yerel değişiklik kontrolü'
@@ -53,7 +53,7 @@ if ($degisen | Where-Object { $_ -like 'frontend/package*.json' }) {
 Adim 5 'Uygulama'
 if ((UygulamaDurumu) -in 'acik', 'eski', 'aciliyor') {
     $cevap = Read-Host '    Uygulama şu an açık. Yeni haliyle yeniden başlatayım mı? (E/H)'
-    if ($cevap -notmatch '^[EeYy]') { Bilgi 'Tamam. Yeni hali için açık olan KPSS Takip penceresini kapatıp KPSS-Baslat ile aç.'; Read-Host "`nKapatmak için Enter'a bas"; exit 0 }
+    if ($cevap -notmatch '^[EeYy]') { Bilgi 'Tamam. Yeni hali için açık olan Sınav Hazırlık Takip penceresini kapatıp KPSS-Baslat ile aç.'; Read-Host "`nKapatmak için Enter'a bas"; exit 0 }
     UygulamayiDurdur   # KPSS-Baslat penceresi de kendiliğinden kapanır
     Bilgi 'Eski sürüm durduruldu.'
 } else {

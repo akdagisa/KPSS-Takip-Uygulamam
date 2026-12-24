@@ -45,8 +45,8 @@ export default function Layout() {
     <div className="flex items-center gap-2 px-2">
       <img src={logoUrl} alt="" className="h-9 w-9" width={36} height={36} />
       <div>
-        <div className="text-sm font-semibold leading-tight">KPSS 2028</div>
-        <div className="text-xs text-slate-500">Hazırlık Merkezi</div>
+        <div className="text-sm font-semibold leading-tight">Sınav Hazırlık</div>
+        <div className="text-xs text-slate-500">Takip</div>
       </div>
     </div>
   )

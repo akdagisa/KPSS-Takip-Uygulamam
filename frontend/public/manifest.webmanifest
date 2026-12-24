@@ -1,7 +1,8 @@
 {
-  "name": "KPSS 2028 Hazırlık Merkezi",
-  "short_name": "KPSS Takip",
-  "description": "KPSS hazırlığını takip eden kişisel uygulama",
+  "name": "Sınav Hazırlık Takip",
+  "short_name": "Sınav Takip",
+  "description": "Sınav hazırlığını takip eden kişisel uygulama",
+  "app_code": "kpss-prep",
   "lang": "tr",
   "start_url": "/",
   "scope": "/",

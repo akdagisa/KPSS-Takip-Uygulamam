@@ -125,7 +125,11 @@ function KpssSurecleri {
 # Portu tutan program bizim uygulama mı? Süreç adından anlaşılmazsa her sürümde bulunan tanıtım dosyasına bakılır.
 function PortBizimMi($surec) {
     if ((KpssSurecleri) -contains $surec) { return $true }
-    try { return (New-Object System.Net.WebClient).DownloadString("$KontrolUrl/manifest.webmanifest") -like '*KPSS Takip*' }
+    # 'kpss-prep': görünen addan bağımsız uygulama kodu. 'KPSS Takip': ad değişmeden önceki sürümler.
+    try {
+        $tanitim = (New-Object System.Net.WebClient).DownloadString("$KontrolUrl/manifest.webmanifest")
+        return ($tanitim -like '*kpss-prep*') -or ($tanitim -like '*KPSS Takip*')
+    }
     catch { return $false }
 }
 

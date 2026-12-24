@@ -41,7 +41,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <img src={logoUrl} alt="" width={56} height={56} />
-          <h1 className="text-lg font-semibold">KPSS 2028 Hazırlık Merkezi</h1>
+          <h1 className="text-lg font-semibold">Sınav Hazırlık Takip</h1>
         </div>
         {status ? (status.configured ? <SignIn onLogin={setStatus} /> : <NotConfigured onRetry={check} />)
           : error ? <div className="flex flex-col gap-4"><ErrorBanner message={error} /><Button onClick={check}>Tekrar dene</Button></div>

@@ -1,7 +1,7 @@
-﻿# KPSS Takip — otomatik günlük yedeklerin yazılacağı klasörü seçer (ör. Google Drive).
+﻿# Sınav Hazırlık Takip — otomatik günlük yedeklerin yazılacağı klasörü seçer (ör. Google Drive).
 # KPSS-Yedek-Klasoru.bat'a çift tıklayınca çalışır. Seçim .env dosyasına BACKUP_DIR olarak yazılır.
 . (Join-Path $PSScriptRoot 'ortak.ps1')
-$Host.UI.RawUI.WindowTitle = 'KPSS Takip — Yedek klasörü'
+$Host.UI.RawUI.WindowTitle = 'Sınav Hazırlık Takip — Yedek klasörü'
 Set-Location $Root
 
 Write-Host "Otomatik yedek klasörü ayarlanıyor..." -ForegroundColor Magenta
