@@ -1,12 +1,41 @@
-# KPSS 2028 Hazırlık Yönetim Sistemi
+# Exam Preparation Tracker (Sınav Hazırlık Takip)
 
-KPSS hazırlık sürecini **veriye dayalı** yöneten kişisel bir web uygulaması: çalışma planı, gerçek çalışma süreleri (kronometre + manuel), ders/konu ilerlemesi, deneme sınavı netleri ve haftalık hedef takibi.
+A full-stack web application for planning and tracking exam preparation: study plans, a study timer, topic progress, mock exam results, weak-topic analysis and automatic reports.
 
-![Dashboard](docs/screenshots/dashboard-soft.png)
-![Analiz](docs/screenshots/analysis-soft.png)
+**[▶ Live demo](https://akdagisa.github.io/exam-prep-tracker/)** · read-only, sample data, no login · interface in Turkish
+
+| Dashboard | Weak-topic analysis |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard-soft.png) | ![Weak-topic analysis](docs/screenshots/analysis-soft.png) |
+
+<p>
+  <img src="docs/screenshots/mobile-dashboard.png" alt="Dashboard at phone width" width="240">
+  <img src="docs/screenshots/mobile-analysis.png" alt="Weak-topic analysis at phone width" width="240">
+</p>
+
+<sub>All screenshots use made-up sample data.</sub>
+
+## Highlights
+
+- **Backend:** Java 21, Spring Boot 3.5, Hibernate, PostgreSQL, with six versioned Flyway migrations
+- **Frontend:** React 19, TypeScript, Tailwind CSS; works on desktop and phone, installable as a PWA
+- **Security:** login with BCrypt-hashed passwords, login throttling, invite-only accounts, per-user data isolation
+- **Local AI:** an optional study coach and free-text study logging through Ollama, using read-only tools
+- **Tests:** 132 tests with JUnit 5, Mockito and Testcontainers
+- **Deployment:** Docker image, deployed on Render
+
+Personal learning project, developed with AI assistance. The first exam it supports is KPSS, the Turkish public personnel selection exam.
+
+**Progress:** [CHANGELOG.md](CHANGELOG.md) · **Next:** a YDS (English exam) module, wider test coverage, Spring Boot 4 upgrade
+
+---
+
+# Türkçe
+
+Sınav hazırlık sürecini **veriye dayalı** yöneten kişisel bir web uygulaması: çalışma planı, gerçek çalışma süreleri (kronometre + manuel), ders/konu ilerlemesi, deneme sınavı netleri ve haftalık hedef takibi. İlk desteklenen sınav KPSS'dir.
+
 ![Takvim](docs/screenshots/calendar-soft.png)
 ![Aylık rapor](docs/screenshots/monthly-report-soft.png)
-<sub>Ekran görüntüleri örnek (sahte) verilerle alınmıştır.</sub>
 
 ## Öğrenme rehberi
 
@@ -14,7 +43,9 @@ Projede kullanılan kavramlar (katmanlı mimari, Flyway, transaction, idempotenc
 
 ## Demo
 
-Backend kurmadan denemek için: `cd frontend && npm run build:demo` → `frontend/dist-demo/index.html` tek dosyasını tarayıcıda aç.
+Canlı demo: **https://akdagisa.github.io/exam-prep-tracker/** (`main` dalına gelen her arayüz değişikliğinde `.github/workflows/demo.yml` ile yeniden yayınlanır).
+
+Kendi bilgisayarında, backend kurmadan denemek için: `cd frontend && npm run build:demo` → `frontend/dist-demo/index.html` tek dosyasını tarayıcıda aç.
 Örnek (uydurma) verilerle, salt okunur çalışır; veriler gerçek API'den kaydedilmiş yanıtlardır (`frontend/src/demo/`).
 
 ## Teknoloji
@@ -43,8 +74,8 @@ Mimari: **modüler monolith** (package-by-feature). Ayrıntılar: [docs/02-syste
 | Hazır konu şablonu — KPSS Lisans GY-GK (7 ders, 75 konu, kaynaklı); önizleme + yalnızca eksikleri ekleme | ✅ Tamamlandı ve test edildi |
 | Giriş — kullanıcı adı + şifre, 30 gün hatırlama, deneme sınırı, tüm cihazlardan çıkış (Flyway V5) | ✅ Tamamlandı ve test edildi |
 | Bulut veritabanına geçiş aracı — yedekle, kopyala, karşılaştır; doğrulanmış şifreli bağlantı | ✅ Araç test edildi (gerçek bulut hesabıyla henüz çalıştırılmadı) |
-| Sunucu paketi (Docker) — internetten, telefonla kullanım için: [docs/04-sunucu-kurulumu.md](docs/04-sunucu-kurulumu.md) | ✅ Paket yerelde test edildi (henüz yayınlanmadı) |
-| Birden fazla hesap — davet koduyla kayıt, şifre değiştirme ve yenileme kodu, hesap silme (Flyway V6) | ✅ Tamamlandı ve test edildi (henüz yayına alınmadı) |
+| Sunucu paketi (Docker) — internetten, telefonla kullanım için: [docs/04-sunucu-kurulumu.md](docs/04-sunucu-kurulumu.md) | ✅ Render'da yayınlandı, telefonda denendi |
+| Birden fazla hesap — davet koduyla kayıt, şifre değiştirme ve yenileme kodu, hesap silme (Flyway V6) | ✅ Tamamlandı ve test edildi |
 | Phase 5 — Test genişletme | ⏳ |
 
 **Neler doğrulandı?**
@@ -79,8 +110,8 @@ Betiklerin her adımı açıklamalıdır: `scripts/baslat.ps1`, `scripts/guncell
 Gerekenler: **Java 21**, (Maven gerekmez: projede Maven Wrapper var), **Node.js 20.19+** (veya 22+), **Docker Desktop**. Yapay zekâ özellikleri için opsiyonel: **Ollama** + `qwen2.5:7b` ([kurulum](docs/03-ai-setup.md)).
 
 ```bash
-git clone https://github.com/akdagisa/KPSS-Takip-Uygulamam.git
-cd KPSS-Takip-Uygulamam
+git clone https://github.com/akdagisa/exam-prep-tracker.git
+cd exam-prep-tracker
 
 # 1) Veritabanı
 docker compose up -d
